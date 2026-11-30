@@ -2,6 +2,7 @@ from typing import List, Optional
 from models.telemetry import (
     LapComparisonResponse,
     PracticeResultItem,
+    RaceLapCellItem,
     SectorSpeedItem,
     TelemetryAvailableRound,
     TelemetryOverview,
@@ -44,3 +45,9 @@ class TelemetryService(ITelemetryService):
     ) -> List[PracticeResultItem]:
         rows = self.repo.get_practices(year, round_no, session)
         return [PracticeResultItem(**r) for r in rows]
+
+    def get_race_laps(
+        self, year: int, round_no: int, session: str = "R"
+    ) -> List[RaceLapCellItem]:
+        rows = self.repo.get_race_laps(year, round_no, session)
+        return [RaceLapCellItem(**r) for r in rows]

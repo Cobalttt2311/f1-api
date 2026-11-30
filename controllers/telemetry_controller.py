@@ -3,6 +3,7 @@ from typing import List, Optional
 from models.telemetry import (
     LapComparisonResponse,
     PracticeResultItem,
+    RaceLapCellItem,
     SectorSpeedItem,
     TelemetryAvailableRound,
     TelemetryOverview,
@@ -100,3 +101,15 @@ def get_practice_results(
     """Get FP1, FP2, and FP3 leaderboard results from FastF1."""
     data = service.get_practices(year, round_no, session)
     return BaseResponse.ok(data=data, message="Practice session results retrieved successfully.")
+
+
+@router.get("/{year}/{round_no}/race-laps", response_model=BaseResponse[List[RaceLapCellItem]])
+def get_race_laps_matrix(
+    year: int = Path(..., examples=[2026]),
+    round_no: int = Path(..., examples=[1]),
+    session: str = Query("R", description="Session type: R or S", examples=["R"]),
+    service: ITelemetryService = Depends(get_service),
+):
+    """Get lap-by-lap race times (in seconds) and Pit Out (PO) markers per driver."""
+    data = service.get_race_laps(year, round_no, session)
+    return BaseResponse.ok(data=data, message="Race lap matrix retrieved successfully.")

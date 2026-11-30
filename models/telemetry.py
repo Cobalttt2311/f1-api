@@ -6,6 +6,9 @@ class TelemetryAvailableRound(BaseModel):
     round: int
     grand_prix_name: Optional[str] = None
     circuit_name: Optional[str] = None
+    location: Optional[str] = None
+    country: Optional[str] = None
+    circuit_id: Optional[int] = None
     race_date: Optional[str] = None
 
 
@@ -22,6 +25,7 @@ class TelemetryDriverOption(BaseModel):
     driver_id: Optional[int] = None
     driver_code: str
     driver_name: Optional[str] = None
+    team_name: Optional[str] = None
     lap_number: Optional[int] = None
     lap_time_ms: Optional[float] = None
     lap_time_str: Optional[str] = None
@@ -58,6 +62,7 @@ class DriverLapTelemetry(BaseModel):
     driver_id: Optional[int] = None
     driver_code: str
     driver_name: Optional[str] = None
+    team_name: Optional[str] = None
     lap_number: Optional[int] = None
     lap_time_ms: Optional[float] = None
     lap_time_str: Optional[str] = None
@@ -88,6 +93,9 @@ class SectorSpeedItem(BaseModel):
     driver_id: Optional[int] = None
     driver_code: str
     driver_name: Optional[str] = None
+    team_name: Optional[str] = None
+    best_lap_ms: Optional[float] = None
+    best_lap_str: Optional[str] = None
     best_s1_ms: Optional[float] = None
     best_s2_ms: Optional[float] = None
     best_s3_ms: Optional[float] = None
@@ -113,3 +121,17 @@ class PracticeResultItem(BaseModel):
     gap_str: Optional[str] = None
     compound: Optional[str] = None
     laps_completed: Optional[int] = None
+
+
+class RaceLapCellItem(BaseModel):
+    driver_id: Optional[int] = None
+    driver_code: str
+    driver_name: Optional[str] = None
+    team_name: Optional[str] = None
+    position_order: Optional[int] = None
+    lap_number: int
+    lap_time_ms: Optional[float] = None
+    lap_time_sec: Optional[float] = None
+    is_pit_out: bool = False
+    is_pit_in: bool = False
+    compound: Optional[str] = None

@@ -11,6 +11,9 @@ class TelemetryRepository(ITelemetryRepository):
                     t.round,
                     rc."name" AS grand_prix_name,
                     c."name" AS circuit_name,
+                    c."location",
+                    c."country",
+                    c."circuitId" AS circuit_id,
                     rc."date"::text AS race_date
                 FROM public.fastf1_car_telemetry t
                 LEFT JOIN public.races rc
@@ -40,19 +43,37 @@ class TelemetryRepository(ITelemetryRepository):
             weather = cur.fetchone()
 
             cur.execute("""
-                SELECT
+                SELECT DISTINCT ON (t.driver_code)
                     t.driver_id,
                     t.driver_code,
-                    COALESCE(d."forename" || ' ' || d."surname", t.driver_code) AS driver_name,
+                    COALESCE(d."forename" || ' ' || d."surname", p.driver_name, t.driver_code) AS driver_name,
+                    COALESCE(p.team_name, c."name") AS team_name,
                     t.lap_number,
                     t.lap_time_ms,
                     t.lap_time_str
                 FROM public.fastf1_car_telemetry t
                 LEFT JOIN public.drivers d ON t.driver_id = d."driverId"
+                LEFT JOIN LATERAL (
+                    SELECT pr.driver_name, pr.team_name
+                    FROM public.fastf1_practice_results pr
+                    WHERE pr.year = t.year AND pr.round = t.round AND pr.driver_code = t.driver_code
+                    LIMIT 1
+                ) p ON TRUE
+                LEFT JOIN LATERAL (
+                    SELECT con."name"
+                    FROM public.results res
+                    JOIN public.races rc ON res."raceId" = rc."raceId"
+                    JOIN public.constructors con ON res."constructorId" = con."constructorId"
+                    WHERE rc."year" = t.year AND rc."round" = t.round AND res."driverId" = t.driver_id
+                    LIMIT 1
+                ) c ON TRUE
                 WHERE t.year = %s AND t.round = %s AND t.session_type = %s
-                ORDER BY t.lap_time_ms ASC NULLS LAST, t.driver_code ASC;
+                ORDER BY t.driver_code, t.lap_time_ms ASC NULLS LAST;
             """, (year, round_no, sess))
-            drivers = cur.fetchall()
+            drivers = sorted(
+                cur.fetchall(),
+                key=lambda x: (x["lap_time_ms"] is None, x["lap_time_ms"] or 1e12, x["driver_code"]),
+            )
 
             return {
                 "year": year,
@@ -82,13 +103,28 @@ class TelemetryRepository(ITelemetryRepository):
                     SELECT
                         t.driver_id,
                         t.driver_code,
-                        COALESCE(d."forename" || ' ' || d."surname", t.driver_code) AS driver_name,
+                        COALESCE(d."forename" || ' ' || d."surname", p.driver_name, t.driver_code) AS driver_name,
+                        COALESCE(p.team_name, c."name") AS team_name,
                         t.lap_number,
                         t.lap_time_ms,
                         t.lap_time_str,
                         t.points_json AS points
                     FROM public.fastf1_car_telemetry t
                     LEFT JOIN public.drivers d ON t.driver_id = d."driverId"
+                    LEFT JOIN LATERAL (
+                        SELECT pr.driver_name, pr.team_name
+                        FROM public.fastf1_practice_results pr
+                        WHERE pr.year = t.year AND pr.round = t.round AND pr.driver_code = t.driver_code
+                        LIMIT 1
+                    ) p ON TRUE
+                    LEFT JOIN LATERAL (
+                        SELECT con."name"
+                        FROM public.results res
+                        JOIN public.races rc ON res."raceId" = rc."raceId"
+                        JOIN public.constructors con ON res."constructorId" = con."constructorId"
+                        WHERE rc."year" = t.year AND rc."round" = t.round AND res."driverId" = t.driver_id
+                        LIMIT 1
+                    ) c ON TRUE
                     WHERE t.year = %s AND t.round = %s AND t.session_type = %s
                       AND t.driver_code = ANY(%s)
                     ORDER BY t.lap_time_ms ASC NULLS LAST;
@@ -98,13 +134,28 @@ class TelemetryRepository(ITelemetryRepository):
                     SELECT
                         t.driver_id,
                         t.driver_code,
-                        COALESCE(d."forename" || ' ' || d."surname", t.driver_code) AS driver_name,
+                        COALESCE(d."forename" || ' ' || d."surname", p.driver_name, t.driver_code) AS driver_name,
+                        COALESCE(p.team_name, c."name") AS team_name,
                         t.lap_number,
                         t.lap_time_ms,
                         t.lap_time_str,
                         t.points_json AS points
                     FROM public.fastf1_car_telemetry t
                     LEFT JOIN public.drivers d ON t.driver_id = d."driverId"
+                    LEFT JOIN LATERAL (
+                        SELECT pr.driver_name, pr.team_name
+                        FROM public.fastf1_practice_results pr
+                        WHERE pr.year = t.year AND pr.round = t.round AND pr.driver_code = t.driver_code
+                        LIMIT 1
+                    ) p ON TRUE
+                    LEFT JOIN LATERAL (
+                        SELECT con."name"
+                        FROM public.results res
+                        JOIN public.races rc ON res."raceId" = rc."raceId"
+                        JOIN public.constructors con ON res."constructorId" = con."constructorId"
+                        WHERE rc."year" = t.year AND rc."round" = t.round AND res."driverId" = t.driver_id
+                        LIMIT 1
+                    ) c ON TRUE
                     WHERE t.year = %s AND t.round = %s AND t.session_type = %s
                     ORDER BY t.lap_time_ms ASC NULLS LAST
                     LIMIT 2;
@@ -126,7 +177,10 @@ class TelemetryRepository(ITelemetryRepository):
                 SELECT
                     s.driver_id,
                     s.driver_code,
-                    COALESCE(d."forename" || ' ' || d."surname", s.driver_code) AS driver_name,
+                    COALESCE(d."forename" || ' ' || d."surname", p.driver_name, s.driver_code) AS driver_name,
+                    COALESCE(p.team_name, r_info.team_name) AS team_name,
+                    r_info.position_order,
+                    r_info.grid_position,
                     s.stint_number,
                     s.compound,
                     s.lap_start,
@@ -135,8 +189,29 @@ class TelemetryRepository(ITelemetryRepository):
                     s.fresh_tyre
                 FROM public.fastf1_tyre_stints s
                 LEFT JOIN public.drivers d ON s.driver_id = d."driverId"
+                LEFT JOIN LATERAL (
+                    SELECT pr.driver_name, pr.team_name
+                    FROM public.fastf1_practice_results pr
+                    WHERE pr.year = s.year AND pr.round = s.round AND pr.driver_code = s.driver_code
+                    LIMIT 1
+                ) p ON TRUE
+                LEFT JOIN LATERAL (
+                    SELECT
+                        con."name" AS team_name,
+                        res."positionOrder" AS position_order,
+                        res."grid" AS grid_position
+                    FROM public.results res
+                    JOIN public.races rc ON res."raceId" = rc."raceId"
+                    JOIN public.constructors con ON res."constructorId" = con."constructorId"
+                    WHERE rc."year" = s.year AND rc."round" = s.round
+                      AND (res."driverId" = s.driver_id OR EXISTS (
+                          SELECT 1 FROM public.drivers d2
+                          WHERE d2."driverId" = res."driverId" AND UPPER(d2."code") = UPPER(s.driver_code)
+                      ))
+                    LIMIT 1
+                ) r_info ON TRUE
                 WHERE s.year = %s AND s.round = %s AND s.session_type = %s
-                ORDER BY s.driver_code ASC, s.stint_number ASC;
+                ORDER BY COALESCE(r_info.position_order, 999) ASC, s.driver_code ASC, s.stint_number ASC;
             """, (year, round_no, sess))
             return cur.fetchall()
 
@@ -147,7 +222,10 @@ class TelemetryRepository(ITelemetryRepository):
                 SELECT
                     l.driver_id,
                     l.driver_code,
-                    COALESCE(d."forename" || ' ' || d."surname", l.driver_code) AS driver_name,
+                    COALESCE(d."forename" || ' ' || d."surname", p.driver_name, l.driver_code) AS driver_name,
+                    COALESCE(p.team_name, c."name") AS team_name,
+                    COALESCE(ct.lap_time_ms, (l.best_s1_ms + l.best_s2_ms + l.best_s3_ms)) AS best_lap_ms,
+                    ct.lap_time_str AS best_lap_str,
                     l.best_s1_ms,
                     l.best_s2_ms,
                     l.best_s3_ms,
@@ -160,8 +238,24 @@ class TelemetryRepository(ITelemetryRepository):
                     l.is_purple_s3
                 FROM public.fastf1_lap_details l
                 LEFT JOIN public.drivers d ON l.driver_id = d."driverId"
+                LEFT JOIN public.fastf1_car_telemetry ct
+                    ON ct.year = l.year AND ct.round = l.round AND ct.session_type = l.session_type AND ct.driver_code = l.driver_code
+                LEFT JOIN LATERAL (
+                    SELECT pr.driver_name, pr.team_name
+                    FROM public.fastf1_practice_results pr
+                    WHERE pr.year = l.year AND pr.round = l.round AND pr.driver_code = l.driver_code
+                    LIMIT 1
+                ) p ON TRUE
+                LEFT JOIN LATERAL (
+                    SELECT con."name"
+                    FROM public.results res
+                    JOIN public.races rc ON res."raceId" = rc."raceId"
+                    JOIN public.constructors con ON res."constructorId" = con."constructorId"
+                    WHERE rc."year" = l.year AND rc."round" = l.round AND res."driverId" = l.driver_id
+                    LIMIT 1
+                ) c ON TRUE
                 WHERE l.year = %s AND l.round = %s AND l.session_type = %s
-                ORDER BY (COALESCE(l.best_s1_ms, 9e9) + COALESCE(l.best_s2_ms, 9e9) + COALESCE(l.best_s3_ms, 9e9)) ASC;
+                ORDER BY COALESCE(ct.lap_time_ms, l.best_s1_ms + l.best_s2_ms + l.best_s3_ms, 9e9) ASC;
             """, (year, round_no, sess))
             return cur.fetchall()
 
@@ -207,4 +301,111 @@ class TelemetryRepository(ITelemetryRepository):
                     WHERE year = %s AND round = %s
                     ORDER BY session_type ASC, position ASC NULLS LAST;
                 """, (year, round_no))
+            return cur.fetchall()
+
+    def get_race_laps(
+        self, year: int, round_no: int, session: str = "R"
+    ) -> List[Dict[str, Any]]:
+        sess = session.upper()
+        with get_db_cursor() as cur:
+            # 1. Check if fastf1_race_laps table exists and has rows for this (year, round, session)
+            cur.execute("SELECT to_regclass('public.fastf1_race_laps') AS tbl;")
+            reg = cur.fetchone()
+            if reg and reg.get("tbl"):
+                cur.execute("""
+                    SELECT
+                        rl.driver_id,
+                        rl.driver_code,
+                        COALESCE(d."forename" || ' ' || d."surname", p.driver_name, rl.driver_code) AS driver_name,
+                        COALESCE(p.team_name, r_info.team_name) AS team_name,
+                        r_info.position_order,
+                        rl.lap_number,
+                        rl.lap_time_ms,
+                        COALESCE(rl.lap_time_sec, ROUND((rl.lap_time_ms / 1000.0)::numeric, 3)::double precision) AS lap_time_sec,
+                        COALESCE(rl.is_pit_out, FALSE) AS is_pit_out,
+                        COALESCE(rl.is_pit_in, FALSE) AS is_pit_in,
+                        rl.compound
+                    FROM public.fastf1_race_laps rl
+                    LEFT JOIN public.drivers d ON rl.driver_id = d."driverId"
+                    LEFT JOIN LATERAL (
+                        SELECT pr.driver_name, pr.team_name
+                        FROM public.fastf1_practice_results pr
+                        WHERE pr.year = rl.year AND pr.round = rl.round AND pr.driver_code = rl.driver_code
+                        LIMIT 1
+                    ) p ON TRUE
+                    LEFT JOIN LATERAL (
+                        SELECT
+                            con."name" AS team_name,
+                            res."positionOrder" AS position_order
+                        FROM public.results res
+                        JOIN public.races rc ON res."raceId" = rc."raceId"
+                        JOIN public.constructors con ON res."constructorId" = con."constructorId"
+                        WHERE rc."year" = rl.year AND rc."round" = rl.round
+                          AND (res."driverId" = rl.driver_id OR EXISTS (
+                              SELECT 1 FROM public.drivers d2
+                              WHERE d2."driverId" = res."driverId" AND UPPER(d2."code") = UPPER(rl.driver_code)
+                          ))
+                        LIMIT 1
+                    ) r_info ON TRUE
+                    WHERE rl.year = %s AND rl.round = %s AND rl.session_type = %s
+                    ORDER BY COALESCE(r_info.position_order, 999) ASC, rl.driver_code ASC, rl.lap_number ASC;
+                """, (year, round_no, sess))
+                rows = cur.fetchall()
+                if rows:
+                    return rows
+
+            # 2. Fallback to public.lap_times + public.pit_stops + public.fastf1_tyre_stints
+            cur.execute("""
+                SELECT
+                    d."driverId" AS driver_id,
+                    COALESCE(d."code", UPPER(LEFT(d."surname", 3))) AS driver_code,
+                    d."forename" || ' ' || d."surname" AS driver_name,
+                    COALESCE(con."name", p.team_name) AS team_name,
+                    res."positionOrder" AS position_order,
+                    lt."lap" AS lap_number,
+                    lt."milliseconds"::double precision AS lap_time_ms,
+                    ROUND((lt."milliseconds" / 1000.0)::numeric, 3)::double precision AS lap_time_sec,
+                    (
+                        EXISTS (
+                            SELECT 1 FROM public.pit_stops ps
+                            WHERE ps."raceId" = rc."raceId"
+                              AND ps."driverId" = lt."driverId"
+                              AND (ps."lap" = lt."lap" OR ps."lap" + 1 = lt."lap")
+                        )
+                        OR EXISTS (
+                            SELECT 1 FROM public.fastf1_tyre_stints st
+                            WHERE st.year = rc."year"
+                              AND st.round = rc."round"
+                              AND st.session_type = %s
+                              AND UPPER(st.driver_code) = UPPER(COALESCE(d."code", ''))
+                              AND st.stint_number > 1
+                              AND st.lap_start = lt."lap"
+                        )
+                    ) AS is_pit_out,
+                    FALSE AS is_pit_in,
+                    st_comp.compound AS compound
+                FROM public.lap_times lt
+                JOIN public.races rc ON lt."raceId" = rc."raceId"
+                JOIN public.drivers d ON lt."driverId" = d."driverId"
+                LEFT JOIN public.results res ON (res."raceId" = rc."raceId" AND res."driverId" = d."driverId")
+                LEFT JOIN public.constructors con ON res."constructorId" = con."constructorId"
+                LEFT JOIN LATERAL (
+                    SELECT pr.team_name
+                    FROM public.fastf1_practice_results pr
+                    WHERE pr.year = rc."year" AND pr.round = rc."round"
+                      AND UPPER(pr.driver_code) = UPPER(COALESCE(d."code", ''))
+                    LIMIT 1
+                ) p ON TRUE
+                LEFT JOIN LATERAL (
+                    SELECT st.compound
+                    FROM public.fastf1_tyre_stints st
+                    WHERE st.year = rc."year" AND st.round = rc."round"
+                      AND st.session_type = %s
+                      AND UPPER(st.driver_code) = UPPER(COALESCE(d."code", ''))
+                      AND lt."lap" BETWEEN COALESCE(st.lap_start, 1) AND COALESCE(st.lap_end, 999)
+                    LIMIT 1
+                ) st_comp ON TRUE
+                WHERE rc."year" = %s AND rc."round" = %s
+                ORDER BY COALESCE(res."positionOrder", 999) ASC, driver_code ASC, lt."lap" ASC;
+            """, (sess, sess, year, round_no))
             return cur.fetchall()

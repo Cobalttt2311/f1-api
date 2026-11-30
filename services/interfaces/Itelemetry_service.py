@@ -3,6 +3,7 @@ from typing import List, Optional
 from models.telemetry import (
     LapComparisonResponse,
     PracticeResultItem,
+    RaceLapCellItem,
     SectorSpeedItem,
     TelemetryAvailableRound,
     TelemetryOverview,
@@ -32,3 +33,8 @@ class ITelemetryService(ABC):
     def get_practices(
         self, year: int, round_no: int, session: Optional[str] = None
     ) -> List[PracticeResultItem]: ...
+
+    @abstractmethod
+    def get_race_laps(
+        self, year: int, round_no: int, session: str = "R"
+    ) -> List[RaceLapCellItem]: ...

@@ -24,3 +24,8 @@ class ITelemetryRepository(ABC):
     def get_practices(
         self, year: int, round_no: int, session: Optional[str] = None
     ) -> List[Dict[str, Any]]: ...
+
+    @abstractmethod
+    def get_race_laps(
+        self, year: int, round_no: int, session: str = "R"
+    ) -> List[Dict[str, Any]]: ...
