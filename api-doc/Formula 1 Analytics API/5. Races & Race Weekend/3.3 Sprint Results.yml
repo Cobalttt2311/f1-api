@@ -1,0 +1,18 @@
+info:
+  name: 3.3 Sprint Results
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/races/2023/4/sprint"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Sprint race results (e.g. 2023 Round 4 Azerbaijan).

@@ -1,0 +1,18 @@
+info:
+  name: 1.3 List All Drivers
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/drivers"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: List all drivers in Formula 1 history.

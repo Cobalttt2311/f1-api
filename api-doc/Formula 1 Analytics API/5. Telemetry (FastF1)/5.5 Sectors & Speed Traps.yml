@@ -1,0 +1,22 @@
+info:
+  name: 5.5 Sectors & Speed Traps
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/telemetry/2026/1/sectors?session=Q"
+  params:
+    - name: session
+      value: Q
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Get best Sector 1/2/3 times (with purple sector flags) and speed traps (I1, I2, FL, ST).

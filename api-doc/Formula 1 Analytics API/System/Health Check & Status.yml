@@ -1,0 +1,18 @@
+info:
+  name: Health Check & Status
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{rootUrl}}/"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Check if Formula 1 API server is running and healthy.

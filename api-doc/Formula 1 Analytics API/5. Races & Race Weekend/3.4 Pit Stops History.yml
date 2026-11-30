@@ -1,0 +1,18 @@
+info:
+  name: 3.4 Pit Stops History
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/races/2023/1/pit-stops"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Pit stop durations and lap numbers for a race in UTC.

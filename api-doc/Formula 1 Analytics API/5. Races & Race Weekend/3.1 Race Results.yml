@@ -1,0 +1,18 @@
+info:
+  name: 3.1 Race Results
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/races/2023/1/results"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Official finish results for a Grand Prix.

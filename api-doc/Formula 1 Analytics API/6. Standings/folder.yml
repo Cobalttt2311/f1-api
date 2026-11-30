@@ -1,0 +1,7 @@
+info:
+  name: 6. Standings
+  type: folder
+  seq: 7
+
+request:
+  auth: inherit

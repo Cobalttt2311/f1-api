@@ -1,0 +1,18 @@
+info:
+  name: 5.1 Available Rounds for Season
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/telemetry/2026/available-rounds"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: List all rounds in a season that have FastF1 telemetry ingested.

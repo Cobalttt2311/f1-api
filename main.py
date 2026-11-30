@@ -19,6 +19,7 @@ from controllers.constructors_controller import router as constructors_router
 from controllers.races_controller import router as races_router
 from controllers.standings_controller import router as standings_router
 from controllers.analytics_controller import router as analytics_router
+from controllers.telemetry_controller import router as telemetry_router
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -63,4 +64,5 @@ app.include_router(constructors_router, prefix=settings.API_V1_PREFIX)
 app.include_router(races_router, prefix=settings.API_V1_PREFIX)
 app.include_router(standings_router, prefix=settings.API_V1_PREFIX)
 app.include_router(analytics_router, prefix=settings.API_V1_PREFIX)
+app.include_router(telemetry_router, prefix=settings.API_V1_PREFIX)
     

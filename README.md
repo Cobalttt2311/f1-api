@@ -195,6 +195,16 @@ All endpoints are versioned under the `/api/v1` prefix.
 | `GET` | `/api/v1/analytics/youngest-winners` | Youngest race winners in F1 history |
 | `GET` | `/api/v1/analytics/circuit-masters` | Drivers with the most wins at specific circuits |
 
+### 7. FastF1 Telemetry & Live Replay (`/api/v1/telemetry`)
+| Method | Endpoint | Query Params | Description |
+|---|---|---|---|
+| `GET` | `/api/v1/telemetry/{year}/available-rounds` | — | List rounds in `{year}` with FastF1 telemetry data |
+| `GET` | `/api/v1/telemetry/{year}/{round_no}/overview` | `session=Q\|R` | Weather summary & available driver laps |
+| `GET` | `/api/v1/telemetry/{year}/{round_no}/lap-comparison` | `session=Q\|R`, `drivers=RUS,ANT` | Downsampled `Distance`, `TimeMs`, `Speed`, `Throttle`, `Brake`, `nGear`, `X/Y`, and circuit `corners` (`T1..Tn`) |
+| `GET` | `/api/v1/telemetry/{year}/{round_no}/stints` | `session=R\|S` | Tyre compound stints (`SOFT`, `MEDIUM`, `HARD`, `INTERMEDIATE`, `WET`) per driver |
+| `GET` | `/api/v1/telemetry/{year}/{round_no}/sectors` | `session=Q\|S\|R` | Best Sector 1/2/3 times (with purple-sector flags) & speed traps (`I1`, `I2`, `FL`, `ST`) |
+| `GET` | `/api/v1/telemetry/{year}/{round_no}/practices` | `session=FP1\|FP2\|FP3` *(optional)* | Practice session leaderboards, gaps, tyre compounds, & laps completed |
+
 ---
 
 ## 🧪 Testing with Postman

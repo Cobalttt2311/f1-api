@@ -1,0 +1,18 @@
+info:
+  name: 3.10 Season Pole Position Sitters
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/seasons/2023/pole-sitters"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: List all qualifying pole position winners per race for a season.

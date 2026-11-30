@@ -1,0 +1,18 @@
+info:
+  name: 3.5 Season Race Winners
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/seasons/2023/winners"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: List all Grand Prix race winners for a specific season.

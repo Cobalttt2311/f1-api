@@ -1,0 +1,32 @@
+opencollection: 1.0.0
+
+info:
+  name: Formula 1 Analytics API
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  variables:
+    - name: baseUrl
+      value: http://127.0.0.1:8004/api/v1
+    - name: rootUrl
+      value: http://127.0.0.1:8000
+
+docs:
+  content: Comprehensive Postman Collection covering all endpoints for Formula 1 Historical Data, Race Weekends, Practice & Sprint Schedules, Starting Grids, Standings & Performance Analytics.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

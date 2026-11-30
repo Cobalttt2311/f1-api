@@ -926,6 +926,164 @@
           }
         }
       ]
+    },
+    {
+      "name": "5. Telemetry (FastF1)",
+      "item": [
+        {
+          "name": "5.1 Available Rounds for Season",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/telemetry/2026/available-rounds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "telemetry",
+                "2026",
+                "available-rounds"
+              ]
+            },
+            "description": "List all rounds in a season that have FastF1 telemetry ingested."
+          }
+        },
+        {
+          "name": "5.2 Telemetry Overview & Weather",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/telemetry/2026/1/overview?session=R",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "telemetry",
+                "2026",
+                "1",
+                "overview"
+              ],
+              "query": [
+                {
+                  "key": "session",
+                  "value": "R"
+                }
+              ]
+            },
+            "description": "Get weather summary and available drivers for a FastF1 telemetry session (Q or R)."
+          }
+        },
+        {
+          "name": "5.3 Lap Telemetry Comparison (Live Replay)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/telemetry/2026/1/lap-comparison?session=Q&drivers=RUS,ANT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "telemetry",
+                "2026",
+                "1",
+                "lap-comparison"
+              ],
+              "query": [
+                {
+                  "key": "session",
+                  "value": "Q"
+                },
+                {
+                  "key": "drivers",
+                  "value": "RUS,ANT"
+                }
+              ]
+            },
+            "description": "Get downsampled Distance, TimeMs, Speed, Throttle, Brake, nGear, X/Y telemetry and circuit corners (T1..Tn)."
+          }
+        },
+        {
+          "name": "5.4 Tyre Stints Strategy",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/telemetry/2026/1/stints?session=R",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "telemetry",
+                "2026",
+                "1",
+                "stints"
+              ],
+              "query": [
+                {
+                  "key": "session",
+                  "value": "R"
+                }
+              ]
+            },
+            "description": "Get tyre compound stints per driver for a race (R) or sprint (S) session."
+          }
+        },
+        {
+          "name": "5.5 Sectors & Speed Traps",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/telemetry/2026/1/sectors?session=Q",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "telemetry",
+                "2026",
+                "1",
+                "sectors"
+              ],
+              "query": [
+                {
+                  "key": "session",
+                  "value": "Q"
+                }
+              ]
+            },
+            "description": "Get best Sector 1/2/3 times (with purple sector flags) and speed traps (I1, I2, FL, ST)."
+          }
+        },
+        {
+          "name": "5.6 Practice Session Results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/telemetry/2026/1/practices?session=FP1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "telemetry",
+                "2026",
+                "1",
+                "practices"
+              ],
+              "query": [
+                {
+                  "key": "session",
+                  "value": "FP1"
+                }
+              ]
+            },
+            "description": "Get FP1, FP2, and FP3 leaderboard results from FastF1."
+          }
+        }
+      ]
     }
   ]
 }

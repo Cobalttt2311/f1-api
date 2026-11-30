@@ -1,0 +1,18 @@
+info:
+  name: 3.11 Official Starting Grid (Penalties & Pit Lane)
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{baseUrl}}/races/2023/1100/starting-grid"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Official Sunday starting grid accounting for grid penalties and pit lane starts.

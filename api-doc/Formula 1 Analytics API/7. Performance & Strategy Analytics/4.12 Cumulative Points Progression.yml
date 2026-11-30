@@ -1,0 +1,22 @@
+info:
+  name: 4.12 Cumulative Points Progression
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{baseUrl}}/analytics/points-progression?year=2023"
+  params:
+    - name: year
+      value: "2023"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Championship points accumulation curve across the season.

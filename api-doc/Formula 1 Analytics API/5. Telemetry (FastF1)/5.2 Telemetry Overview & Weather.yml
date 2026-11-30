@@ -1,0 +1,22 @@
+info:
+  name: 5.2 Telemetry Overview & Weather
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/telemetry/2026/1/overview?session=R"
+  params:
+    - name: session
+      value: R
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Get weather summary and available drivers for a FastF1 telemetry session (Q or R).

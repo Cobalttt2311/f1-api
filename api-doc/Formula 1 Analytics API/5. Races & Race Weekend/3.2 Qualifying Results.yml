@@ -1,0 +1,18 @@
+info:
+  name: 3.2 Qualifying Results
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseUrl}}/races/2023/1/qualifying"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Qualifying session lap times (Q1, Q2, Q3).
