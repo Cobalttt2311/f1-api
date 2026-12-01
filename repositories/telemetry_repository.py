@@ -370,7 +370,11 @@ class TelemetryRepository(ITelemetryRepository):
                 ) d2 ON sq.driver_id IS NULL
                 LEFT JOIN public.constructors c ON sq.constructor_id = c."constructorId"
                 WHERE sq.year = %s AND sq.round = %s
-                ORDER BY sq.position ASC NULLS LAST;
+                ORDER BY
+                    sq.sq3_ms ASC NULLS LAST,
+                    sq.sq2_ms ASC NULLS LAST,
+                    sq.sq1_ms ASC NULLS LAST,
+                    sq.position ASC NULLS LAST;
             """, (year, round_no))
             return cur.fetchall()
 
