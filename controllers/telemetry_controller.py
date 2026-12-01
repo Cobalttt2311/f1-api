@@ -28,7 +28,6 @@ def get_service(repo: ITelemetryRepository = Depends(get_repository)) -> ITeleme
 
 
 @router.get("/available-rounds", response_model=BaseResponse[List[TelemetryAvailableRound]])
-@router.get("/{year}/available-rounds", response_model=BaseResponse[List[TelemetryAvailableRound]], include_in_schema=False)
 def get_available_rounds(
     year: int = Query(2026, examples=[2026]),
     service: ITelemetryService = Depends(get_service),
@@ -39,7 +38,6 @@ def get_available_rounds(
 
 
 @router.get("/overview", response_model=BaseResponse[TelemetryOverview])
-@router.get("/{year}/{round_no}/overview", response_model=BaseResponse[TelemetryOverview], include_in_schema=False)
 def get_telemetry_overview(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[1]),
@@ -52,7 +50,6 @@ def get_telemetry_overview(
 
 
 @router.get("/lap-comparison", response_model=BaseResponse[LapComparisonResponse])
-@router.get("/{year}/{round_no}/lap-comparison", response_model=BaseResponse[LapComparisonResponse], include_in_schema=False)
 def get_lap_comparison(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[1]),
@@ -70,7 +67,6 @@ def get_lap_comparison(
 
 
 @router.get("/stints", response_model=BaseResponse[List[TyreStintItem]])
-@router.get("/{year}/{round_no}/stints", response_model=BaseResponse[List[TyreStintItem]], include_in_schema=False)
 def get_tyre_stints(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[1]),
@@ -83,7 +79,6 @@ def get_tyre_stints(
 
 
 @router.get("/sectors", response_model=BaseResponse[List[SectorSpeedItem]])
-@router.get("/{year}/{round_no}/sectors", response_model=BaseResponse[List[SectorSpeedItem]], include_in_schema=False)
 def get_sector_speeds(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[1]),
@@ -96,7 +91,6 @@ def get_sector_speeds(
 
 
 @router.get("/practices", response_model=BaseResponse[List[PracticeResultItem]])
-@router.get("/{year}/{round_no}/practices", response_model=BaseResponse[List[PracticeResultItem]], include_in_schema=False)
 def get_practice_results(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[1]),
@@ -111,7 +105,6 @@ def get_practice_results(
 
 
 @router.get("/race-laps", response_model=BaseResponse[List[RaceLapCellItem]])
-@router.get("/{year}/{round_no}/race-laps", response_model=BaseResponse[List[RaceLapCellItem]], include_in_schema=False)
 def get_race_laps_matrix(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[2]),
@@ -124,7 +117,6 @@ def get_race_laps_matrix(
 
 
 @router.get("/lap-sessions", response_model=BaseResponse[List[str]])
-@router.get("/{year}/{round_no}/lap-sessions", response_model=BaseResponse[List[str]], include_in_schema=False)
 def get_available_lap_sessions(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[2]),
@@ -136,7 +128,6 @@ def get_available_lap_sessions(
 
 
 @router.get("/sprint-qualifying", response_model=BaseResponse[List[SprintQualifyingItem]])
-@router.get("/{year}/{round_no}/sprint-qualifying", response_model=BaseResponse[List[SprintQualifyingItem]], include_in_schema=False)
 def get_sprint_qualifying_results(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[2]),

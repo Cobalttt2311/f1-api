@@ -27,7 +27,6 @@ def get_calendar(year: int = Query(..., examples=[2023]), service: IRacesService
     return BaseResponse.ok(data=data, message=SuccessMessage.CALENDAR_RETRIEVED)
 
 @router.get("/practice-schedule", response_model=BaseResponse[PracticeScheduleItem])
-@router.get("/{year}/{round_no}/practice-schedule", response_model=BaseResponse[PracticeScheduleItem], include_in_schema=False)
 def get_practice_schedule(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[1]),
@@ -38,7 +37,6 @@ def get_practice_schedule(
     return BaseResponse.ok(data=data, message=SuccessMessage.PRACTICE_SCHEDULE_RETRIEVED)
 
 @router.get("/sprint-schedule", response_model=BaseResponse[List[SprintScheduleItem]])
-@router.get("/{year}/sprint-schedule", response_model=BaseResponse[List[SprintScheduleItem]], include_in_schema=False)
 def get_sprint_schedule(
     year: int = Query(..., examples=[2026]),
     service: IRacesService = Depends(get_service),
@@ -48,7 +46,6 @@ def get_sprint_schedule(
     return BaseResponse.ok(data=data, message=SuccessMessage.SPRINT_SCHEDULE_RETRIEVED)
 
 @router.get("/results", response_model=BaseResponse[List[RaceResultItem]])
-@router.get("/{year}/{round_no}/results", response_model=BaseResponse[List[RaceResultItem]], include_in_schema=False)
 def get_race_results(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[1]),
@@ -59,7 +56,6 @@ def get_race_results(
     return BaseResponse.ok(data=data, message=SuccessMessage.RACE_RESULTS_RETRIEVED)
 
 @router.get("/qualifying", response_model=BaseResponse[List[QualifyingResultItem]])
-@router.get("/{year}/{round_no}/qualifying", response_model=BaseResponse[List[QualifyingResultItem]], include_in_schema=False)
 def get_qualifying_results(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[1]),
@@ -70,7 +66,6 @@ def get_qualifying_results(
     return BaseResponse.ok(data=data, message=SuccessMessage.QUALIFYING_RESULTS_RETRIEVED)
 
 @router.get("/sprint", response_model=BaseResponse[List[SprintResultItem]])
-@router.get("/{year}/{round_no}/sprint", response_model=BaseResponse[List[SprintResultItem]], include_in_schema=False)
 def get_sprint_results(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[2]),
@@ -81,7 +76,6 @@ def get_sprint_results(
     return BaseResponse.ok(data=data, message=SuccessMessage.SPRINT_RESULTS_RETRIEVED)
 
 @router.get("/pit-stops", response_model=BaseResponse[List[PitStopItem]])
-@router.get("/{year}/{round_no}/pit-stops", response_model=BaseResponse[List[PitStopItem]], include_in_schema=False)
 def get_pit_stops(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[1]),
@@ -92,7 +86,6 @@ def get_pit_stops(
     return BaseResponse.ok(data=data, message=SuccessMessage.PIT_STOPS_RETRIEVED)
 
 @router.get("/starting-grid", response_model=BaseResponse[List[StartingGridDriver]])
-@router.get("/{year}/{race_id}/starting-grid", response_model=BaseResponse[List[StartingGridDriver]], include_in_schema=False)
 def get_starting_grid(
     year: int = Query(..., examples=[2026]),
     race_id: int = Query(..., examples=[1145]),
@@ -103,7 +96,6 @@ def get_starting_grid(
     return BaseResponse.ok(data=data, message=SuccessMessage.STARTING_GRID_RETRIEVED)
 
 @router.get("/lap-chart", response_model=BaseResponse[List[LapChartItem]])
-@router.get("/{year}/{round_no}/lap-chart", response_model=BaseResponse[List[LapChartItem]], include_in_schema=False)
 def get_lap_chart(
     year: int = Query(..., examples=[2026]),
     round_no: int = Query(..., examples=[1]),

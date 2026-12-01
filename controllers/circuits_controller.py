@@ -23,7 +23,6 @@ def list_circuits(service: ICircuitsService = Depends(get_service)):
     return BaseResponse.ok(data=data, message=SuccessMessage.CIRCUITS_RETRIEVED)
 
 @router.get("/history", response_model=BaseResponse[List[CircuitHistoryWinner]])
-@router.get("/{circuit_id}/history", response_model=BaseResponse[List[CircuitHistoryWinner]], include_in_schema=False)
 def get_circuit_history(circuit_id: int = Query(..., examples=[1]), service: ICircuitsService = Depends(get_service)):
     """2.5 List historical race winners at a specific circuit."""
     data = service.get_circuit_history(circuit_id)
