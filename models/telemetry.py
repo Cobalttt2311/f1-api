@@ -112,10 +112,13 @@ class PracticeResultItem(BaseModel):
     session_type: str
     position: Optional[int] = None
     driver_id: Optional[int] = None
+    car_number: Optional[int] = None
     driver_code: str
     driver_name: Optional[str] = None
+    driver_wiki_url: Optional[str] = None
     constructor_id: Optional[int] = None
     team_name: Optional[str] = None
+    constructor_wiki_url: Optional[str] = None
     best_lap_ms: Optional[float] = None
     best_lap_str: Optional[str] = None
     gap_str: Optional[str] = None
@@ -136,3 +139,21 @@ class RaceLapCellItem(BaseModel):
     is_pit_out: bool = False
     is_pit_in: bool = False
     compound: Optional[str] = None
+
+
+class SprintQualifyingItem(BaseModel):
+    position: Optional[int] = None
+    driver_id: Optional[int] = None
+    car_number: Optional[int] = None
+    driver_code: str
+    driver_name: Optional[str] = None
+    driver_wiki_url: Optional[str] = None
+    constructor_id: Optional[int] = None
+    team_name: Optional[str] = None
+    constructor_wiki_url: Optional[str] = None
+    sq1_ms: Optional[float] = None
+    sq1_str: Optional[str] = None
+    sq2_ms: Optional[float] = None
+    sq2_str: Optional[str] = None
+    sq3_ms: Optional[float] = None
+    sq3_str: Optional[str] = None

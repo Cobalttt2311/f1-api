@@ -1,0 +1,61 @@
+info:
+  name: 5.7 Laptime Records (Lap-by-Lap)
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/telemetry/2026/2/race-laps?session=SQ"
+  params:
+    - name: session
+      value: SQ
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK - Sprint Qualifying Laptime Records
+    request:
+      url: "{{baseUrl}}/telemetry/2026/2/race-laps?session=SQ"
+      method: GET
+      params:
+        - name: session
+          value: SQ
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "status": true,
+            "message": "Laptime records retrieved successfully.",
+            "data": [
+              {
+                "driver_id": 847,
+                "driver_code": "RUS",
+                "driver_name": "George Russell",
+                "team_name": "Mercedes",
+                "position_order": 1,
+                "lap_number": 1,
+                "lap_time_ms": 114250.0,
+                "lap_time_sec": 114.25,
+                "lap_time_str": "1:54.250",
+                "is_pit_out": true,
+                "is_pit_in": false,
+                "compound": "MEDIUM"
+              }
+            ]
+          }
+
+docs: Get lap-by-lap lap times (formatted in m:ss.fff), pit-in/pit-out markers, and tyre compound per driver for R, Q, S, SQ, FP1, FP2, or FP3.

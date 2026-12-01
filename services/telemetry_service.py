@@ -4,6 +4,7 @@ from models.telemetry import (
     PracticeResultItem,
     RaceLapCellItem,
     SectorSpeedItem,
+    SprintQualifyingItem,
     TelemetryAvailableRound,
     TelemetryOverview,
     TyreStintItem,
@@ -77,3 +78,7 @@ class TelemetryService(ITelemetryService):
 
     def get_lap_sessions(self, year: int, round_no: int) -> List[str]:
         return self.repo.get_lap_sessions(year, round_no)
+
+    def get_sprint_qualifying(self, year: int, round_no: int) -> List[SprintQualifyingItem]:
+        rows = self.repo.get_sprint_qualifying(year, round_no)
+        return [SprintQualifyingItem(**r) for r in rows]

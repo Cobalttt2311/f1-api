@@ -1082,6 +1082,127 @@
             },
             "description": "Get FP1, FP2, and FP3 leaderboard results from FastF1."
           }
+        },
+        {
+          "name": "5.7 Laptime Records (Lap-by-Lap)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/telemetry/2026/2/race-laps?session=SQ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "telemetry",
+                "2026",
+                "2",
+                "race-laps"
+              ],
+              "query": [
+                {
+                  "key": "session",
+                  "value": "SQ"
+                }
+              ]
+            },
+            "description": "Get lap-by-lap lap times (m:ss.fff), pit-in/pit-out markers, and tyre compound per driver for R, Q, S, SQ, FP1, FP2, or FP3."
+          },
+          "response": [
+            {
+              "name": "Example Response (200 OK)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/telemetry/2026/2/race-laps?session=SQ",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["telemetry", "2026", "2", "race-laps"],
+                  "query": [{ "key": "session", "value": "SQ" }]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"status\": true,\n  \"message\": \"Laptime records retrieved successfully.\",\n  \"data\": [\n    {\n      \"driver_id\": 847,\n      \"driver_code\": \"RUS\",\n      \"driver_name\": \"George Russell\",\n      \"team_name\": \"Mercedes\",\n      \"position_order\": 1,\n      \"lap_number\": 1,\n      \"lap_time_ms\": 114250.0,\n      \"lap_time_sec\": 114.25,\n      \"lap_time_str\": \"1:54.250\",\n      \"is_pit_out\": true,\n      \"is_pit_in\": false,\n      \"compound\": \"MEDIUM\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "5.8 Available Lap Sessions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/telemetry/2026/2/lap-sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "telemetry",
+                "2026",
+                "2",
+                "lap-sessions"
+              ]
+            },
+            "description": "List available session codes (R, Q, S, SQ, FP1, FP2, FP3) that have lap-by-lap records for a round."
+          },
+          "response": [
+            {
+              "name": "Example Response (200 OK)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/telemetry/2026/2/lap-sessions",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["telemetry", "2026", "2", "lap-sessions"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"status\": true,\n  \"message\": \"Available laptime sessions retrieved successfully.\",\n  \"data\": [\"R\", \"Q\", \"S\", \"SQ\", \"FP1\"]\n}"
+            }
+          ]
+        },
+        {
+          "name": "5.9 Sprint Qualifying (SQ1/SQ2/SQ3)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/telemetry/2026/2/sprint-qualifying",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "telemetry",
+                "2026",
+                "2",
+                "sprint-qualifying"
+              ]
+            },
+            "description": "Get Sprint Qualifying (SQ1, SQ2, SQ3) classification for a sprint weekend."
+          },
+          "response": [
+            {
+              "name": "Example Response (200 OK)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/telemetry/2026/2/sprint-qualifying",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["telemetry", "2026", "2", "sprint-qualifying"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"status\": true,\n  \"message\": \"Sprint Qualifying results retrieved successfully.\",\n  \"data\": [\n    {\n      \"position\": 1,\n      \"driver_id\": 847,\n      \"car_number\": 63,\n      \"driver_code\": \"RUS\",\n      \"driver_name\": \"George Russell\",\n      \"team_name\": \"Mercedes\",\n      \"sq1_ms\": 93030.0,\n      \"sq1_str\": \"1:33.030\",\n      \"sq2_ms\": 92241.0,\n      \"sq2_str\": \"1:32.241\",\n      \"sq3_ms\": 91520.0,\n      \"sq3_str\": \"1:31.520\"\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     }

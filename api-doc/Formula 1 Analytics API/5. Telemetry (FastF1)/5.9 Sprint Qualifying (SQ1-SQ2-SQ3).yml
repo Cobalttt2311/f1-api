@@ -1,0 +1,56 @@
+info:
+  name: 5.9 Sprint Qualifying (SQ1-SQ2-SQ3)
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{baseUrl}}/telemetry/2026/2/sprint-qualifying"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK - Sprint Qualifying Results
+    request:
+      url: "{{baseUrl}}/telemetry/2026/2/sprint-qualifying"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "status": true,
+            "message": "Sprint Qualifying results retrieved successfully.",
+            "data": [
+              {
+                "position": 1,
+                "driver_id": 847,
+                "car_number": 63,
+                "driver_code": "RUS",
+                "driver_name": "George Russell",
+                "driver_wiki_url": "http://en.wikipedia.org/wiki/George_Russell_(racing_driver)",
+                "constructor_id": 131,
+                "team_name": "Mercedes",
+                "constructor_wiki_url": "http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One",
+                "sq1_ms": 93030.0,
+                "sq1_str": "1:33.030",
+                "sq2_ms": 92241.0,
+                "sq2_str": "1:32.241",
+                "sq3_ms": 91520.0,
+                "sq3_str": "1:31.520"
+              }
+            ]
+          }
+
+docs: Get Sprint Qualifying (SQ1, SQ2, SQ3) classification for a sprint weekend.

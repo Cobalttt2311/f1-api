@@ -5,6 +5,7 @@ from models.telemetry import (
     PracticeResultItem,
     RaceLapCellItem,
     SectorSpeedItem,
+    SprintQualifyingItem,
     TelemetryAvailableRound,
     TelemetryOverview,
     TyreStintItem,
@@ -121,6 +122,17 @@ def get_available_lap_sessions(
     round_no: int = Path(..., examples=[1]),
     service: ITelemetryService = Depends(get_service),
 ):
-    """List session types (R, Q, S, FP1, FP2, FP3) that have lap-by-lap data for a round."""
+    """List session types (R, Q, S, SQ, FP1, FP2, FP3) that have lap-by-lap data for a round."""
     data = service.get_lap_sessions(year, round_no)
     return BaseResponse.ok(data=data, message="Available laptime sessions retrieved successfully.")
+
+
+@router.get("/{year}/{round_no}/sprint-qualifying", response_model=BaseResponse[List[SprintQualifyingItem]])
+def get_sprint_qualifying_results(
+    year: int = Path(..., examples=[2026]),
+    round_no: int = Path(..., examples=[1]),
+    service: ITelemetryService = Depends(get_service),
+):
+    """Get Sprint Qualifying (SQ1, SQ2, SQ3) classification for a sprint weekend."""
+    data = service.get_sprint_qualifying(year, round_no)
+    return BaseResponse.ok(data=data, message="Sprint Qualifying results retrieved successfully.")

@@ -202,8 +202,82 @@ All endpoints are versioned under the `/api/v1` prefix.
 | `GET` | `/api/v1/telemetry/{year}/{round_no}/overview` | `session=Q\|R` | Weather summary & available driver laps |
 | `GET` | `/api/v1/telemetry/{year}/{round_no}/lap-comparison` | `session=Q\|R`, `drivers=RUS,ANT` | Downsampled `Distance`, `TimeMs`, `Speed`, `Throttle`, `Brake`, `nGear`, `X/Y`, and circuit `corners` (`T1..Tn`) |
 | `GET` | `/api/v1/telemetry/{year}/{round_no}/stints` | `session=R\|S` | Tyre compound stints (`SOFT`, `MEDIUM`, `HARD`, `INTERMEDIATE`, `WET`) per driver |
-| `GET` | `/api/v1/telemetry/{year}/{round_no}/sectors` | `session=Q\|S\|R` | Best Sector 1/2/3 times (with purple-sector flags) & speed traps (`I1`, `I2`, `FL`, `ST`) |
+| `GET` | `/api/v1/telemetry/{year}/{round_no}/sectors` | `session=Q\|S\|R\|SQ` | Best Sector 1/2/3 times (with purple-sector flags) & speed traps (`I1`, `I2`, `FL`, `ST`) |
 | `GET` | `/api/v1/telemetry/{year}/{round_no}/practices` | `session=FP1\|FP2\|FP3` *(optional)* | Practice session leaderboards, gaps, tyre compounds, & laps completed |
+| `GET` | `/api/v1/telemetry/{year}/{round_no}/race-laps` | `session=R\|Q\|S\|SQ\|FP1\|FP2\|FP3` | Lap-by-lap lap times (formatted `m:ss.fff`), pit-in/pit-out markers, & tyre compound per driver |
+| `GET` | `/api/v1/telemetry/{year}/{round_no}/lap-sessions` | — | List available session codes (`R`, `Q`, `S`, `SQ`, `FP1`, `FP2`, `FP3`) with lap records for a round |
+| `GET` | `/api/v1/telemetry/{year}/{round_no}/sprint-qualifying` | — | Sprint Qualifying (`SQ1`, `SQ2`, `SQ3`) classification for a sprint weekend |
+
+#### Example Requests & Responses
+
+**1. Sprint Qualifying (`GET /api/v1/telemetry/2026/2/sprint-qualifying`)**
+```bash
+curl -s "http://127.0.0.1:8000/api/v1/telemetry/2026/2/sprint-qualifying"
+```
+```json
+{
+  "status": true,
+  "message": "Sprint Qualifying results retrieved successfully.",
+  "data": [
+    {
+      "position": 1,
+      "driver_id": 847,
+      "car_number": 63,
+      "driver_code": "RUS",
+      "driver_name": "George Russell",
+      "driver_wiki_url": "http://en.wikipedia.org/wiki/George_Russell_(racing_driver)",
+      "constructor_id": 131,
+      "team_name": "Mercedes",
+      "constructor_wiki_url": "http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One",
+      "sq1_ms": 93030.0,
+      "sq1_str": "1:33.030",
+      "sq2_ms": 92241.0,
+      "sq2_str": "1:32.241",
+      "sq3_ms": 91520.0,
+      "sq3_str": "1:31.520"
+    }
+  ]
+}
+```
+
+**2. Available Lap Sessions (`GET /api/v1/telemetry/2026/2/lap-sessions`)**
+```bash
+curl -s "http://127.0.0.1:8000/api/v1/telemetry/2026/2/lap-sessions"
+```
+```json
+{
+  "status": true,
+  "message": "Available laptime sessions retrieved successfully.",
+  "data": ["R", "Q", "S", "SQ", "FP1"]
+}
+```
+
+**3. Laptime Records (`GET /api/v1/telemetry/2026/2/race-laps?session=SQ`)**
+```bash
+curl -s "http://127.0.0.1:8000/api/v1/telemetry/2026/2/race-laps?session=SQ"
+```
+```json
+{
+  "status": true,
+  "message": "Laptime records retrieved successfully.",
+  "data": [
+    {
+      "driver_id": 847,
+      "driver_code": "RUS",
+      "driver_name": "George Russell",
+      "team_name": "Mercedes",
+      "position_order": 1,
+      "lap_number": 1,
+      "lap_time_ms": 114250.0,
+      "lap_time_sec": 114.25,
+      "lap_time_str": "1:54.250",
+      "is_pit_out": true,
+      "is_pit_in": false,
+      "compound": "MEDIUM"
+    }
+  ]
+}
+```
 
 ---
 

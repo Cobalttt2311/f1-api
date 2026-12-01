@@ -263,44 +263,49 @@ class TelemetryRepository(ITelemetryRepository):
         self, year: int, round_no: int, session: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         with get_db_cursor() as cur:
+            base_select = """
+                SELECT
+                    pr.session_type,
+                    pr.position,
+                    pr.driver_id,
+                    COALESCE(d."number"::int, d2."number"::int) AS car_number,
+                    pr.driver_code,
+                    pr.driver_name,
+                    COALESCE(d."url", d2."url") AS driver_wiki_url,
+                    pr.constructor_id,
+                    pr.team_name,
+                    c."url" AS constructor_wiki_url,
+                    pr.best_lap_ms,
+                    pr.best_lap_str,
+                    pr.gap_str,
+                    pr.compound,
+                    pr.laps_completed
+                FROM public.fastf1_practice_results pr
+                LEFT JOIN public.drivers d ON pr.driver_id = d."driverId"
+                LEFT JOIN LATERAL (
+                    SELECT dr."number", dr."url"
+                    FROM public.drivers dr
+                    WHERE UPPER(dr."code") = UPPER(pr.driver_code)
+                    LIMIT 1
+                ) d2 ON pr.driver_id IS NULL
+                LEFT JOIN public.constructors c ON pr.constructor_id = c."constructorId"
+            """
             if session:
-                cur.execute("""
-                    SELECT
-                        session_type,
-                        position,
-                        driver_id,
-                        driver_code,
-                        driver_name,
-                        constructor_id,
-                        team_name,
-                        best_lap_ms,
-                        best_lap_str,
-                        gap_str,
-                        compound,
-                        laps_completed
-                    FROM public.fastf1_practice_results
-                    WHERE year = %s AND round = %s AND session_type = %s
-                    ORDER BY position ASC NULLS LAST;
-                """, (year, round_no, session.upper()))
+                cur.execute(
+                    base_select + """
+                    WHERE pr.year = %s AND pr.round = %s AND pr.session_type = %s
+                    ORDER BY pr.position ASC NULLS LAST;
+                """,
+                    (year, round_no, session.upper()),
+                )
             else:
-                cur.execute("""
-                    SELECT
-                        session_type,
-                        position,
-                        driver_id,
-                        driver_code,
-                        driver_name,
-                        constructor_id,
-                        team_name,
-                        best_lap_ms,
-                        best_lap_str,
-                        gap_str,
-                        compound,
-                        laps_completed
-                    FROM public.fastf1_practice_results
-                    WHERE year = %s AND round = %s
-                    ORDER BY session_type ASC, position ASC NULLS LAST;
-                """, (year, round_no))
+                cur.execute(
+                    base_select + """
+                    WHERE pr.year = %s AND pr.round = %s
+                    ORDER BY pr.session_type ASC, pr.position ASC NULLS LAST;
+                """,
+                    (year, round_no),
+                )
             return cur.fetchall()
 
     def get_lap_sessions(self, year: int, round_no: int) -> List[str]:
@@ -329,8 +334,45 @@ class TelemetryRepository(ITelemetryRepository):
                 if cur.fetchone():
                     found.add("R")
 
-        order = ["R", "Q", "S", "FP1", "FP2", "FP3"]
+        order = ["R", "Q", "S", "SQ", "FP1", "FP2", "FP3"]
         return [s for s in order if s in found]
+
+    def get_sprint_qualifying(self, year: int, round_no: int) -> List[Dict[str, Any]]:
+        with get_db_cursor() as cur:
+            cur.execute("SELECT to_regclass('public.fastf1_sprint_qualifying') AS tbl;")
+            reg = cur.fetchone()
+            if not reg or not reg.get("tbl"):
+                return []
+            cur.execute("""
+                SELECT
+                    sq.position,
+                    sq.driver_id,
+                    COALESCE(sq.car_number, d."number"::int, d2."number"::int) AS car_number,
+                    sq.driver_code,
+                    sq.driver_name,
+                    COALESCE(d."url", d2."url") AS driver_wiki_url,
+                    sq.constructor_id,
+                    sq.team_name,
+                    c."url" AS constructor_wiki_url,
+                    sq.sq1_ms,
+                    sq.sq1_str,
+                    sq.sq2_ms,
+                    sq.sq2_str,
+                    sq.sq3_ms,
+                    sq.sq3_str
+                FROM public.fastf1_sprint_qualifying sq
+                LEFT JOIN public.drivers d ON sq.driver_id = d."driverId"
+                LEFT JOIN LATERAL (
+                    SELECT dr."number", dr."url"
+                    FROM public.drivers dr
+                    WHERE UPPER(dr."code") = UPPER(sq.driver_code)
+                    LIMIT 1
+                ) d2 ON sq.driver_id IS NULL
+                LEFT JOIN public.constructors c ON sq.constructor_id = c."constructorId"
+                WHERE sq.year = %s AND sq.round = %s
+                ORDER BY sq.position ASC NULLS LAST;
+            """, (year, round_no))
+            return cur.fetchall()
 
     def get_race_laps(
         self, year: int, round_no: int, session: str = "R"

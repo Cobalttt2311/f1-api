@@ -32,3 +32,6 @@ class ITelemetryRepository(ABC):
 
     @abstractmethod
     def get_lap_sessions(self, year: int, round_no: int) -> List[str]: ...
+
+    @abstractmethod
+    def get_sprint_qualifying(self, year: int, round_no: int) -> List[Dict[str, Any]]: ...

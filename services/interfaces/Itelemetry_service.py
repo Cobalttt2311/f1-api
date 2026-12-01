@@ -5,6 +5,7 @@ from models.telemetry import (
     PracticeResultItem,
     RaceLapCellItem,
     SectorSpeedItem,
+    SprintQualifyingItem,
     TelemetryAvailableRound,
     TelemetryOverview,
     TyreStintItem,
@@ -41,3 +42,6 @@ class ITelemetryService(ABC):
 
     @abstractmethod
     def get_lap_sessions(self, year: int, round_no: int) -> List[str]: ...
+
+    @abstractmethod
+    def get_sprint_qualifying(self, year: int, round_no: int) -> List[SprintQualifyingItem]: ...
