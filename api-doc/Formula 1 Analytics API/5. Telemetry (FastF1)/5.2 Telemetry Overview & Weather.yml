@@ -2,21 +2,29 @@ info:
   name: 5.2 Telemetry Overview & Weather
   type: http
   seq: 2
-
 http:
   method: GET
-  url: "{{baseUrl}}/telemetry/2026/1/overview?session=R"
+  url: '{{prodUrl}}/v1/telemetry/overview?year=2026&round_no=1&session=R'
   params:
-    - name: session
-      value: R
-      type: query
+  - name: year
+    value: '2026'
+    type: query
+  - name: round_no
+    value: '1'
+    type: query
+  - name: session
+    value: R
+    type: query
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Get weather summary and available drivers for a FastF1 telemetry session (Q or R).
+docs: "Get weather summary and available drivers for a FastF1 telemetry session (Q or R).\n\n### Example Response (200 OK)\n\
+  ```json\n{\n  \"success\": true,\n  \"message\": \"Telemetry overview retrieved successfully.\",\n  \"data\": {\n    \"\
+  weather\": {\n      \"air_temp_avg\": 21.4,\n      \"track_temp_avg\": 34.8,\n      \"humidity_avg\": 52.0,\n      \"wind_speed_avg\"\
+  : 2.6,\n      \"rainfall\": false\n    },\n    \"drivers\": [\n      {\n        \"driver_id\": 847,\n        \"driver_code\"\
+  : \"RUS\",\n        \"driver_name\": \"George Russell\",\n        \"team_name\": \"Mercedes\",\n        \"lap_number\":\
+  \ 52,\n        \"lap_time_ms\": 78518.0,\n        \"lap_time_str\": \"1:18.518\"\n      }\n    ]\n  }\n}\n```"

@@ -2,17 +2,24 @@ info:
   name: 3.2 Qualifying Results
   type: http
   seq: 5
-
 http:
   method: GET
-  url: "{{baseUrl}}/races/2023/1/qualifying"
+  url: '{{prodUrl}}/v1/races/qualifying?year=2026&round_no=1'
   auth: inherit
-
+  params:
+  - name: year
+    value: '2026'
+    type: query
+  - name: round_no
+    value: '1'
+    type: query
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Qualifying session lap times (Q1, Q2, Q3).
+docs: "Qualifying session lap times (Q1, Q2, Q3).\n\n### Example Response (200 OK)\n```json\n{\n  \"success\": true,\n  \"\
+  message\": \"Qualifying results retrieved successfully.\",\n  \"data\": [\n    { \"quali_rank\": 1, \"driver_code\": \"\
+  RUS\", \"driver_name\": \"George Russell\", \"q1\": \"1:19.507\", \"q2\": \"1:18.934\", \"q3\": \"1:18.518\" }\n  ]\n}\n\
+  ```"

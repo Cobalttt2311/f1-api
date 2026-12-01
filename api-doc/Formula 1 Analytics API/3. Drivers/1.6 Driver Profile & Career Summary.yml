@@ -2,22 +2,26 @@ info:
   name: 1.6 Driver Profile & Career Summary
   type: http
   seq: 2
-
 http:
   method: GET
-  url: "{{baseUrl}}/drivers/1/profile?year=2026"
+  url: '{{prodUrl}}/v1/drivers/profile?driver_id=847&year=2026'
   params:
-    - name: year
-      value: "2026"
-      type: query
-      description: Optional season year for seasonal summary (season_year, season_position, season_points, season_team). Omit or uncheck for career-only stats.
+  - name: driver_id
+    value: '847'
+    type: query
+  - name: year
+    value: '2026'
+    type: query
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: "Returns focused career statistics (total_races_entered, total_career_points, total_career_wins, total_career_podiums, total_career_poles, total_fastest_laps, total_dnfs, world_championships, highest_grid, seasons_active, teams_driven_for) and optional seasonal summary (season_year, season_position, season_points, season_team) when `year` is provided. Example driver_id: 1 = Lewis Hamilton, 830 = Max Verstappen."
+docs: "Returns focused career statistics (total_races_entered, total_career_points, total_career_wins, total_career_podiums,\
+  \ total_career_poles, total_fastest_laps, total_dnfs, world_championships, highest_grid, seasons_active, teams_driven_for)\
+  \ and optional seasonal summary (season_year, season_position, season_points, season_team) when `year` is provided. Example\
+  \ driver_id: 1 = Lewis Hamilton, 830 = Max Verstappen.\n\n### Example Response (200 OK)\n```json\n{\n  \"success\": true,\n\
+  \  \"message\": \"Driver profile retrieved successfully.\",\n  \"data\": {\n    \"driver_id\": 847,\n    \"driver_name\"\
+  : \"George Russell\",\n    \"code\": \"RUS\",\n    \"wins\": 5,\n    \"podiums\": 18\n  }\n}\n```"

@@ -2,17 +2,16 @@ info:
   name: 1.2 List All Circuits
   type: http
   seq: 1
-
 http:
   method: GET
-  url: "{{baseUrl}}/circuits"
+  url: '{{prodUrl}}/v1/circuits'
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: List all circuits worldwide in F1 history.
+docs: "List all circuits worldwide in F1 history.\n\n### Example Response (200 OK)\n```json\n{\n  \"success\": true,\n  \"\
+  message\": \"Circuits retrieved successfully.\",\n  \"data\": [\n    { \"circuitId\": 1, \"name\": \"Albert Park Grand Prix\
+  \ Circuit\", \"location\": \"Melbourne\", \"country\": \"Australia\", \"lat\": -37.8497, \"lng\": 144.968 }\n  ]\n}\n```"

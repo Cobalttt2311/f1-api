@@ -2,17 +2,23 @@ info:
   name: 1.8 Free Practice Sessions Schedule (FP1, FP2, FP3)
   type: http
   seq: 2
-
 http:
   method: GET
-  url: "{{baseUrl}}/races/2023/1/practice-schedule"
+  url: '{{prodUrl}}/v1/races/practice-schedule?year=2026&round_no=1'
   auth: inherit
-
+  params:
+  - name: year
+    value: '2026'
+    type: query
+  - name: round_no
+    value: '1'
+    type: query
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Dedicated schedule for Free Practice sessions (FP1, FP2, FP3) in UTC and WIB times.
+docs: "Dedicated schedule for Free Practice sessions (FP1, FP2, FP3) in UTC and WIB times.\n\n### Example Response (200 OK)\n\
+  ```json\n{\n  \"success\": true,\n  \"message\": \"Practice schedule retrieved successfully.\",\n  \"data\": {\n    \"round\"\
+  : 1,\n    \"grand_prix_name\": \"Australian Grand Prix\",\n    \"fp1_date\": \"2026-03-06\"\n  }\n}\n```"

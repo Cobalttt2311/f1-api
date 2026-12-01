@@ -2,17 +2,16 @@ info:
   name: 1.4 List All Constructors
   type: http
   seq: 1
-
 http:
   method: GET
-  url: "{{baseUrl}}/constructors"
+  url: '{{prodUrl}}/v1/constructors'
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: List all constructor teams in Formula 1 history.
+docs: "List all constructor teams in Formula 1 history.\n\n### Example Response (200 OK)\n```json\n{\n  \"success\": true,\n\
+  \  \"message\": \"Constructors retrieved successfully.\",\n  \"data\": [\n    { \"constructorId\": 131, \"name\": \"Mercedes\"\
+  , \"nationality\": \"German\" }\n  ]\n}\n```"

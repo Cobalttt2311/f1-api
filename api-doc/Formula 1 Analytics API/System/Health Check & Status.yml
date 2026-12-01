@@ -2,17 +2,16 @@ info:
   name: Health Check & Status
   type: http
   seq: 1
-
 http:
   method: GET
-  url: "{{rootUrl}}/"
+  url: '{{prodUrl}}/'
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Check if Formula 1 API server is running and healthy.
+docs: "Check if Formula 1 API server is running and healthy.\n\n### Example Response (200 OK)\n```json\n{\n  \"success\":\
+  \ true,\n  \"message\": \"Formula 1 API is online.\",\n  \"data\": {\n    \"status\": \"online\",\n    \"version\": \"1.0.0\"\
+  ,\n    \"docs\": \"/docs\"\n  }\n}\n```"

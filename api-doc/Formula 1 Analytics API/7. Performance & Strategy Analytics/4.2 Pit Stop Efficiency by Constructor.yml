@@ -2,21 +2,19 @@ info:
   name: 4.2 Pit Stop Efficiency by Constructor
   type: http
   seq: 2
-
 http:
   method: GET
-  url: "{{baseUrl}}/analytics/pit-stop-efficiency?year=2023"
+  url: '{{prodUrl}}/v1/analytics/pit-stop-efficiency?year=2023'
   params:
-    - name: year
-      value: "2023"
-      type: query
+  - name: year
+    value: '2023'
+    type: query
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Average pit stop duration and total stops by constructor.
+docs: "Average pit stop duration and total stops by constructor.\n\n### Example Response (200 OK)\n```json\n{\n  \"success\"\
+  : true,\n  \"message\": \"Data retrieved successfully.\",\n  \"data\": []\n}\n```"

@@ -22,9 +22,10 @@ def list_drivers(service: IDriversService = Depends(get_service)):
     data = service.get_all_drivers()
     return BaseResponse.ok(data=data, message=SuccessMessage.DRIVERS_RETRIEVED)
 
-@router.get("/{driver_id}/profile", response_model=BaseResponse[DriverProfile])
+@router.get("/profile", response_model=BaseResponse[DriverProfile])
+@router.get("/{driver_id}/profile", response_model=BaseResponse[DriverProfile], include_in_schema=False)
 def get_driver_profile(
-    driver_id: int = Path(..., examples=[1]),
+    driver_id: int = Query(..., examples=[1]),
     year: Optional[int] = Query(None, description="Optional season year for seasonal summary"),
     service: IDriversService = Depends(get_service),
 ):

@@ -2,17 +2,15 @@ info:
   name: 3.7 Dynamic Latest Constructor Standings
   type: http
   seq: 2
-
 http:
   method: GET
-  url: "{{baseUrl}}/standings/constructors/latest"
+  url: '{{prodUrl}}/v1/standings/constructors/latest'
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Latest constructor championship standings as of the most recent race.
+docs: "Latest constructor championship standings as of the most recent race.\n\n### Example Response (200 OK)\n```json\n{\n\
+  \  \"success\": true,\n  \"message\": \"Data retrieved successfully.\",\n  \"data\": []\n}\n```"

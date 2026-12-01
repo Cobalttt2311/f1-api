@@ -27,9 +27,10 @@ def get_service(repo: ITelemetryRepository = Depends(get_repository)) -> ITeleme
     return TelemetryService(repo=repo)
 
 
-@router.get("/{year}/available-rounds", response_model=BaseResponse[List[TelemetryAvailableRound]])
+@router.get("/available-rounds", response_model=BaseResponse[List[TelemetryAvailableRound]])
+@router.get("/{year}/available-rounds", response_model=BaseResponse[List[TelemetryAvailableRound]], include_in_schema=False)
 def get_available_rounds(
-    year: int = Path(..., examples=[2026]),
+    year: int = Query(2026, examples=[2026]),
     service: ITelemetryService = Depends(get_service),
 ):
     """List rounds in a season that have FastF1 telemetry ingested."""
@@ -37,10 +38,11 @@ def get_available_rounds(
     return BaseResponse.ok(data=data, message="Telemetry available rounds retrieved successfully.")
 
 
-@router.get("/{year}/{round_no}/overview", response_model=BaseResponse[TelemetryOverview])
+@router.get("/overview", response_model=BaseResponse[TelemetryOverview])
+@router.get("/{year}/{round_no}/overview", response_model=BaseResponse[TelemetryOverview], include_in_schema=False)
 def get_telemetry_overview(
-    year: int = Path(..., examples=[2026]),
-    round_no: int = Path(..., examples=[1]),
+    year: int = Query(..., examples=[2026]),
+    round_no: int = Query(..., examples=[1]),
     session: str = Query("R", description="Session type: Q or R", examples=["R"]),
     service: ITelemetryService = Depends(get_service),
 ):
@@ -49,10 +51,11 @@ def get_telemetry_overview(
     return BaseResponse.ok(data=data, message="Telemetry overview retrieved successfully.")
 
 
-@router.get("/{year}/{round_no}/lap-comparison", response_model=BaseResponse[LapComparisonResponse])
+@router.get("/lap-comparison", response_model=BaseResponse[LapComparisonResponse])
+@router.get("/{year}/{round_no}/lap-comparison", response_model=BaseResponse[LapComparisonResponse], include_in_schema=False)
 def get_lap_comparison(
-    year: int = Path(..., examples=[2026]),
-    round_no: int = Path(..., examples=[1]),
+    year: int = Query(..., examples=[2026]),
+    round_no: int = Query(..., examples=[1]),
     session: str = Query("Q", description="Session type: Q or R", examples=["Q"]),
     drivers: Optional[str] = Query(
         None,
@@ -66,10 +69,11 @@ def get_lap_comparison(
     return BaseResponse.ok(data=data, message="Lap telemetry comparison retrieved successfully.")
 
 
-@router.get("/{year}/{round_no}/stints", response_model=BaseResponse[List[TyreStintItem]])
+@router.get("/stints", response_model=BaseResponse[List[TyreStintItem]])
+@router.get("/{year}/{round_no}/stints", response_model=BaseResponse[List[TyreStintItem]], include_in_schema=False)
 def get_tyre_stints(
-    year: int = Path(..., examples=[2026]),
-    round_no: int = Path(..., examples=[1]),
+    year: int = Query(..., examples=[2026]),
+    round_no: int = Query(..., examples=[1]),
     session: str = Query("R", description="Session type: R or S", examples=["R"]),
     service: ITelemetryService = Depends(get_service),
 ):
@@ -78,11 +82,12 @@ def get_tyre_stints(
     return BaseResponse.ok(data=data, message="Tyre stints retrieved successfully.")
 
 
-@router.get("/{year}/{round_no}/sectors", response_model=BaseResponse[List[SectorSpeedItem]])
+@router.get("/sectors", response_model=BaseResponse[List[SectorSpeedItem]])
+@router.get("/{year}/{round_no}/sectors", response_model=BaseResponse[List[SectorSpeedItem]], include_in_schema=False)
 def get_sector_speeds(
-    year: int = Path(..., examples=[2026]),
-    round_no: int = Path(..., examples=[1]),
-    session: str = Query("Q", description="Session type: Q, S, or R", examples=["Q"]),
+    year: int = Query(..., examples=[2026]),
+    round_no: int = Query(..., examples=[1]),
+    session: str = Query("Q", description="Session type: Q, SQ, S, or R", examples=["Q"]),
     service: ITelemetryService = Depends(get_service),
 ):
     """Get best sector times (S1, S2, S3) and speed traps per driver."""
@@ -90,10 +95,11 @@ def get_sector_speeds(
     return BaseResponse.ok(data=data, message="Sector times & speed traps retrieved successfully.")
 
 
-@router.get("/{year}/{round_no}/practices", response_model=BaseResponse[List[PracticeResultItem]])
+@router.get("/practices", response_model=BaseResponse[List[PracticeResultItem]])
+@router.get("/{year}/{round_no}/practices", response_model=BaseResponse[List[PracticeResultItem]], include_in_schema=False)
 def get_practice_results(
-    year: int = Path(..., examples=[2026]),
-    round_no: int = Path(..., examples=[1]),
+    year: int = Query(..., examples=[2026]),
+    round_no: int = Query(..., examples=[1]),
     session: Optional[str] = Query(
         None, description="Optional practice session filter: FP1, FP2, or FP3", examples=["FP1"]
     ),
@@ -104,11 +110,12 @@ def get_practice_results(
     return BaseResponse.ok(data=data, message="Practice session results retrieved successfully.")
 
 
-@router.get("/{year}/{round_no}/race-laps", response_model=BaseResponse[List[RaceLapCellItem]])
+@router.get("/race-laps", response_model=BaseResponse[List[RaceLapCellItem]])
+@router.get("/{year}/{round_no}/race-laps", response_model=BaseResponse[List[RaceLapCellItem]], include_in_schema=False)
 def get_race_laps_matrix(
-    year: int = Path(..., examples=[2026]),
-    round_no: int = Path(..., examples=[1]),
-    session: str = Query("R", description="Session type: R, Q, S, FP1, FP2, or FP3", examples=["R"]),
+    year: int = Query(..., examples=[2026]),
+    round_no: int = Query(..., examples=[2]),
+    session: str = Query("R", description="Session type: R, Q, S, SQ, FP1, FP2, or FP3", examples=["SQ"]),
     service: ITelemetryService = Depends(get_service),
 ):
     """Get lap-by-lap times (in minutes & seconds) and Pit Out (PO) markers per driver."""
@@ -116,10 +123,11 @@ def get_race_laps_matrix(
     return BaseResponse.ok(data=data, message="Laptime records retrieved successfully.")
 
 
-@router.get("/{year}/{round_no}/lap-sessions", response_model=BaseResponse[List[str]])
+@router.get("/lap-sessions", response_model=BaseResponse[List[str]])
+@router.get("/{year}/{round_no}/lap-sessions", response_model=BaseResponse[List[str]], include_in_schema=False)
 def get_available_lap_sessions(
-    year: int = Path(..., examples=[2026]),
-    round_no: int = Path(..., examples=[1]),
+    year: int = Query(..., examples=[2026]),
+    round_no: int = Query(..., examples=[2]),
     service: ITelemetryService = Depends(get_service),
 ):
     """List session types (R, Q, S, SQ, FP1, FP2, FP3) that have lap-by-lap data for a round."""
@@ -127,10 +135,11 @@ def get_available_lap_sessions(
     return BaseResponse.ok(data=data, message="Available laptime sessions retrieved successfully.")
 
 
-@router.get("/{year}/{round_no}/sprint-qualifying", response_model=BaseResponse[List[SprintQualifyingItem]])
+@router.get("/sprint-qualifying", response_model=BaseResponse[List[SprintQualifyingItem]])
+@router.get("/{year}/{round_no}/sprint-qualifying", response_model=BaseResponse[List[SprintQualifyingItem]], include_in_schema=False)
 def get_sprint_qualifying_results(
-    year: int = Path(..., examples=[2026]),
-    round_no: int = Path(..., examples=[1]),
+    year: int = Query(..., examples=[2026]),
+    round_no: int = Query(..., examples=[2]),
     service: ITelemetryService = Depends(get_service),
 ):
     """Get Sprint Qualifying (SQ1, SQ2, SQ3) classification for a sprint weekend."""

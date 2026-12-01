@@ -2,17 +2,15 @@ info:
   name: 4.16 Database Last Sync Metadata
   type: http
   seq: 15
-
 http:
   method: GET
-  url: "{{baseUrl}}/analytics/last-sync"
+  url: '{{prodUrl}}/v1/analytics/last-sync'
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Get latest database ETL synchronization timestamp and status from PostgreSQL etl_metadata table.
+docs: "Get latest database ETL synchronization timestamp and status from PostgreSQL etl_metadata table.\n\n### Example Response\
+  \ (200 OK)\n```json\n{\n  \"success\": true,\n  \"message\": \"Data retrieved successfully.\",\n  \"data\": []\n}\n```"

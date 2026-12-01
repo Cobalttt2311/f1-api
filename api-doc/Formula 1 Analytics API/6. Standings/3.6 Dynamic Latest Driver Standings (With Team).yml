@@ -2,17 +2,15 @@ info:
   name: 3.6 Dynamic Latest Driver Standings (With Team)
   type: http
   seq: 1
-
 http:
   method: GET
-  url: "{{baseUrl}}/standings/drivers/latest"
+  url: '{{prodUrl}}/v1/standings/drivers/latest'
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Latest driver championship standings as of the most recent race with team name and URLs.
+docs: "Latest driver championship standings as of the most recent race with team name and URLs.\n\n### Example Response (200\
+  \ OK)\n```json\n{\n  \"success\": true,\n  \"message\": \"Data retrieved successfully.\",\n  \"data\": []\n}\n```"

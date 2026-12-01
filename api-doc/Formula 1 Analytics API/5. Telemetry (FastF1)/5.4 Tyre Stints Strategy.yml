@@ -2,21 +2,28 @@ info:
   name: 5.4 Tyre Stints Strategy
   type: http
   seq: 4
-
 http:
   method: GET
-  url: "{{baseUrl}}/telemetry/2026/1/stints?session=R"
+  url: '{{prodUrl}}/v1/telemetry/stints?year=2026&round_no=1&session=R'
   params:
-    - name: session
-      value: R
-      type: query
+  - name: year
+    value: '2026'
+    type: query
+  - name: round_no
+    value: '1'
+    type: query
+  - name: session
+    value: R
+    type: query
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Get tyre compound stints per driver for a race (R) or sprint (S) session.
+docs: "Get tyre compound stints per driver for a race (R) or sprint (S) session.\n\n### Example Response (200 OK)\n```json\n\
+  {\n  \"success\": true,\n  \"message\": \"Tyre stints retrieved successfully.\",\n  \"data\": [\n    {\n      \"driver_id\"\
+  : 847,\n      \"driver_code\": \"RUS\",\n      \"driver_name\": \"George Russell\",\n      \"team_name\": \"Mercedes\",\n\
+  \      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"lap_start\": 1,\n      \"lap_end\": 22,\n      \"\
+  tyre_life\": 22,\n      \"fresh_tyre\": true\n    }\n  ]\n}\n```"

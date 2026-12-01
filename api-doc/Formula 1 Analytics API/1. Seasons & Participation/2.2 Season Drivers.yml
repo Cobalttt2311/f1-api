@@ -2,17 +2,20 @@ info:
   name: 2.2 Season Drivers
   type: http
   seq: 3
-
 http:
   method: GET
-  url: "{{baseUrl}}/seasons/2023/drivers"
+  url: '{{prodUrl}}/v1/seasons/drivers?year=2026'
   auth: inherit
-
+  params:
+  - name: year
+    value: '2026'
+    type: query
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: List all drivers participating in a specific season.
+docs: "List all drivers participating in a specific season.\n\n### Example Response (200 OK)\n```json\n{\n  \"success\": true,\n\
+  \  \"message\": \"Season drivers retrieved successfully.\",\n  \"data\": [\n    { \"driverId\": 847, \"driver_code\": \"\
+  RUS\", \"driver_name\": \"George Russell\", \"car_number\": 63, \"nationality\": \"British\" }\n  ]\n}\n```"

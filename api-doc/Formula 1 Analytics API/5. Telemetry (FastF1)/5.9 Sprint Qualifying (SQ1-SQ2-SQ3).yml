@@ -2,55 +2,27 @@ info:
   name: 5.9 Sprint Qualifying (SQ1-SQ2-SQ3)
   type: http
   seq: 9
-
 http:
   method: GET
-  url: "{{baseUrl}}/telemetry/2026/2/sprint-qualifying"
+  url: '{{prodUrl}}/v1/telemetry/sprint-qualifying?year=2026&round_no=2'
   auth: inherit
-
+  params:
+  - name: year
+    value: '2026'
+    type: query
+  - name: round_no
+    value: '2'
+    type: query
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-examples:
-  - name: 200 OK - Sprint Qualifying Results
-    request:
-      url: "{{baseUrl}}/telemetry/2026/2/sprint-qualifying"
-      method: GET
-    response:
-      status: 200
-      statusText: OK
-      headers:
-        - name: Content-Type
-          value: application/json
-      body:
-        type: json
-        data: |-
-          {
-            "status": true,
-            "message": "Sprint Qualifying results retrieved successfully.",
-            "data": [
-              {
-                "position": 1,
-                "driver_id": 847,
-                "car_number": 63,
-                "driver_code": "RUS",
-                "driver_name": "George Russell",
-                "driver_wiki_url": "http://en.wikipedia.org/wiki/George_Russell_(racing_driver)",
-                "constructor_id": 131,
-                "team_name": "Mercedes",
-                "constructor_wiki_url": "http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One",
-                "sq1_ms": 93030.0,
-                "sq1_str": "1:33.030",
-                "sq2_ms": 92241.0,
-                "sq2_str": "1:32.241",
-                "sq3_ms": 91520.0,
-                "sq3_str": "1:31.520"
-              }
-            ]
-          }
-
-docs: Get Sprint Qualifying (SQ1, SQ2, SQ3) classification for a sprint weekend.
+docs: "Get Sprint Qualifying (SQ1, SQ2, SQ3) classification for a sprint weekend.\n\n### Example Response (200 OK)\n```json\n\
+  {\n  \"success\": true,\n  \"message\": \"Sprint Qualifying results retrieved successfully.\",\n  \"data\": [\n    {\n \
+  \     \"position\": 1,\n      \"driver_id\": 847,\n      \"car_number\": 63,\n      \"driver_code\": \"RUS\",\n      \"\
+  driver_name\": \"George Russell\",\n      \"driver_wiki_url\": \"http://en.wikipedia.org/wiki/George_Russell_(racing_driver)\"\
+  ,\n      \"constructor_id\": 131,\n      \"team_name\": \"Mercedes\",\n      \"constructor_wiki_url\": \"http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One\"\
+  ,\n      \"sq1_ms\": 93030.0,\n      \"sq1_str\": \"1:33.030\",\n      \"sq2_ms\": 92241.0,\n      \"sq2_str\": \"1:32.241\"\
+  ,\n      \"sq3_ms\": 91520.0,\n      \"sq3_str\": \"1:31.520\"\n    }\n  ]\n}\n```"

@@ -2,24 +2,22 @@ info:
   name: 4.1 Biggest Movers / Comebacks
   type: http
   seq: 1
-
 http:
   method: GET
-  url: "{{baseUrl}}/analytics/biggest-movers?year=2023&limit=10"
+  url: '{{prodUrl}}/v1/analytics/biggest-movers?year=2023&limit=10'
   params:
-    - name: year
-      value: "2023"
-      type: query
-    - name: limit
-      value: "10"
-      type: query
+  - name: year
+    value: '2023'
+    type: query
+  - name: limit
+    value: '10'
+    type: query
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Most positions gained from grid to finish.
+docs: "Most positions gained from grid to finish.\n\n### Example Response (200 OK)\n```json\n{\n  \"success\": true,\n  \"\
+  message\": \"Data retrieved successfully.\",\n  \"data\": []\n}\n```"

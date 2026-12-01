@@ -6,6 +6,7 @@ Architecture: Controller - Service - Repository (CSR)
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from core.config import settings
 from utils.messages.success_message import SuccessMessage
 from utils.messages.error_message import ErrorMessage
@@ -29,7 +30,8 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
-# CORS Middleware
+# GZip + CORS Middleware
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

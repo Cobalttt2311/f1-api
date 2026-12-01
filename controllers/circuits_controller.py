@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Query
 from repositories.circuits_repository import CircuitsRepository
 from repositories.interfaces.Icircuits_repository import ICircuitsRepository
 from services.circuits_service import CircuitsService
@@ -22,8 +22,9 @@ def list_circuits(service: ICircuitsService = Depends(get_service)):
     data = service.get_all_circuits()
     return BaseResponse.ok(data=data, message=SuccessMessage.CIRCUITS_RETRIEVED)
 
-@router.get("/{circuit_id}/history", response_model=BaseResponse[List[CircuitHistoryWinner]])
-def get_circuit_history(circuit_id: int = Path(..., examples=[1]), service: ICircuitsService = Depends(get_service)):
+@router.get("/history", response_model=BaseResponse[List[CircuitHistoryWinner]])
+@router.get("/{circuit_id}/history", response_model=BaseResponse[List[CircuitHistoryWinner]], include_in_schema=False)
+def get_circuit_history(circuit_id: int = Query(..., examples=[1]), service: ICircuitsService = Depends(get_service)):
     """2.5 List historical race winners at a specific circuit."""
     data = service.get_circuit_history(circuit_id)
     return BaseResponse.ok(data=data, message=SuccessMessage.CIRCUIT_HISTORY_RETRIEVED)

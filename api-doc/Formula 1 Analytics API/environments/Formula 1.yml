@@ -1,0 +1,8 @@
+name: Formula 1
+variables:
+  - name: prodUrl
+    value: https://f1-api-neon.vercel.app/api
+    description: ""
+  - name: devUrl
+    value: http://127.0.0.1:8004/api/v1
+    description: ""

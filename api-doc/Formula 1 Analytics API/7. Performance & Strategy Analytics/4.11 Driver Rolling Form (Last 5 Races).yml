@@ -2,21 +2,19 @@ info:
   name: 4.11 Driver Rolling Form (Last 5 Races)
   type: http
   seq: 10
-
 http:
   method: GET
-  url: "{{baseUrl}}/analytics/driver-form?year=2023"
+  url: '{{prodUrl}}/v1/analytics/driver-form?year=2023'
   params:
-    - name: year
-      value: "2023"
-      type: query
+  - name: year
+    value: '2023'
+    type: query
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: Moving average points over the last 5 races.
+docs: "Moving average points over the last 5 races.\n\n### Example Response (200 OK)\n```json\n{\n  \"success\": true,\n \
+  \ \"message\": \"Data retrieved successfully.\",\n  \"data\": []\n}\n```"

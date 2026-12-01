@@ -2,17 +2,16 @@ info:
   name: 1.1 List All Seasons
   type: http
   seq: 1
-
 http:
   method: GET
-  url: "{{baseUrl}}/seasons"
+  url: '{{prodUrl}}/v1/seasons'
   auth: inherit
-
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: List all recorded Formula 1 seasons.
+docs: "List all recorded Formula 1 seasons.\n\n### Example Response (200 OK)\n```json\n{\n  \"success\": true,\n  \"message\"\
+  : \"Seasons retrieved successfully.\",\n  \"data\": [\n    { \"year\": 2026, \"url\": \"https://en.wikipedia.org/wiki/2026_Formula_One_World_Championship\"\
+  \ }\n  ]\n}\n```"

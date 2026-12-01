@@ -2,17 +2,20 @@ info:
   name: 2.3 Season Constructors
   type: http
   seq: 4
-
 http:
   method: GET
-  url: "{{baseUrl}}/seasons/2023/constructors"
+  url: '{{prodUrl}}/v1/seasons/constructors?year=2026'
   auth: inherit
-
+  params:
+  - name: year
+    value: '2026'
+    type: query
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-
-docs: List all constructors/teams competing in a specific season.
+docs: "List all constructors/teams competing in a specific season.\n\n### Example Response (200 OK)\n```json\n{\n  \"success\"\
+  : true,\n  \"message\": \"Season constructors retrieved successfully.\",\n  \"data\": [\n    { \"constructorId\": 131, \"\
+  name\": \"Mercedes\", \"nationality\": \"German\" }\n  ]\n}\n```"
