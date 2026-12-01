@@ -13,6 +13,20 @@ from repositories.telemetry_repository import TelemetryRepository
 from services.interfaces.Itelemetry_service import ITelemetryService
 
 
+def _format_lap_time(ms: Optional[float], sec: Optional[float]) -> Optional[str]:
+    total_ms = ms if ms is not None else (sec * 1000.0 if sec is not None else None)
+    if total_ms is None or total_ms < 0:
+        return None
+    rounded_ms = int(round(total_ms))
+    mins = rounded_ms // 60000
+    rem_ms = rounded_ms % 60000
+    secs = rem_ms // 1000
+    millis = rem_ms % 1000
+    if mins > 0:
+        return f"{mins}:{secs:02d}.{millis:03d}"
+    return f"{secs}.{millis:03d}"
+
+
 class TelemetryService(ITelemetryService):
     def __init__(self, repo: Optional[ITelemetryRepository] = None):
         self.repo = repo or TelemetryRepository()
@@ -50,4 +64,13 @@ class TelemetryService(ITelemetryService):
         self, year: int, round_no: int, session: str = "R"
     ) -> List[RaceLapCellItem]:
         rows = self.repo.get_race_laps(year, round_no, session)
-        return [RaceLapCellItem(**r) for r in rows]
+        result: List[RaceLapCellItem] = []
+        for r in rows:
+            item = dict(r)
+            if not item.get("lap_time_str"):
+                item["lap_time_str"] = _format_lap_time(
+                    item.get("lap_time_ms"),
+                    item.get("lap_time_sec"),
+                )
+            result.append(RaceLapCellItem(**item))
+        return result

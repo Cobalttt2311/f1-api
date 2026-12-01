@@ -132,6 +132,7 @@ class RaceLapCellItem(BaseModel):
     lap_number: int
     lap_time_ms: Optional[float] = None
     lap_time_sec: Optional[float] = None
+    lap_time_str: Optional[str] = None
     is_pit_out: bool = False
     is_pit_in: bool = False
     compound: Optional[str] = None
