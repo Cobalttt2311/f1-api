@@ -38,3 +38,6 @@ class ITelemetryService(ABC):
     def get_race_laps(
         self, year: int, round_no: int, session: str = "R"
     ) -> List[RaceLapCellItem]: ...
+
+    @abstractmethod
+    def get_lap_sessions(self, year: int, round_no: int) -> List[str]: ...

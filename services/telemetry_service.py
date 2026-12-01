@@ -74,3 +74,6 @@ class TelemetryService(ITelemetryService):
                 )
             result.append(RaceLapCellItem(**item))
         return result
+
+    def get_lap_sessions(self, year: int, round_no: int) -> List[str]:
+        return self.repo.get_lap_sessions(year, round_no)

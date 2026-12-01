@@ -107,9 +107,20 @@ def get_practice_results(
 def get_race_laps_matrix(
     year: int = Path(..., examples=[2026]),
     round_no: int = Path(..., examples=[1]),
-    session: str = Query("R", description="Session type: R or S", examples=["R"]),
+    session: str = Query("R", description="Session type: R, Q, S, FP1, FP2, or FP3", examples=["R"]),
     service: ITelemetryService = Depends(get_service),
 ):
-    """Get lap-by-lap race times (in seconds) and Pit Out (PO) markers per driver."""
+    """Get lap-by-lap times (in minutes & seconds) and Pit Out (PO) markers per driver."""
     data = service.get_race_laps(year, round_no, session)
-    return BaseResponse.ok(data=data, message="Race lap matrix retrieved successfully.")
+    return BaseResponse.ok(data=data, message="Laptime records retrieved successfully.")
+
+
+@router.get("/{year}/{round_no}/lap-sessions", response_model=BaseResponse[List[str]])
+def get_available_lap_sessions(
+    year: int = Path(..., examples=[2026]),
+    round_no: int = Path(..., examples=[1]),
+    service: ITelemetryService = Depends(get_service),
+):
+    """List session types (R, Q, S, FP1, FP2, FP3) that have lap-by-lap data for a round."""
+    data = service.get_lap_sessions(year, round_no)
+    return BaseResponse.ok(data=data, message="Available laptime sessions retrieved successfully.")

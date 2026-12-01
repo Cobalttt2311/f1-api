@@ -303,6 +303,35 @@ class TelemetryRepository(ITelemetryRepository):
                 """, (year, round_no))
             return cur.fetchall()
 
+    def get_lap_sessions(self, year: int, round_no: int) -> List[str]:
+        found = set()
+        with get_db_cursor() as cur:
+            cur.execute("SELECT to_regclass('public.fastf1_race_laps') AS tbl;")
+            reg = cur.fetchone()
+            if reg and reg.get("tbl"):
+                cur.execute("""
+                    SELECT DISTINCT session_type
+                    FROM public.fastf1_race_laps
+                    WHERE year = %s AND round = %s;
+                """, (year, round_no))
+                for r in cur.fetchall():
+                    if r.get("session_type"):
+                        found.add(str(r["session_type"]).upper())
+
+            if "R" not in found:
+                cur.execute("""
+                    SELECT 1
+                    FROM public.lap_times lt
+                    JOIN public.races rc ON lt."raceId" = rc."raceId"
+                    WHERE rc."year" = %s AND rc."round" = %s
+                    LIMIT 1;
+                """, (year, round_no))
+                if cur.fetchone():
+                    found.add("R")
+
+        order = ["R", "Q", "S", "FP1", "FP2", "FP3"]
+        return [s for s in order if s in found]
+
     def get_race_laps(
         self, year: int, round_no: int, session: str = "R"
     ) -> List[Dict[str, Any]]:
@@ -318,7 +347,7 @@ class TelemetryRepository(ITelemetryRepository):
                         rl.driver_code,
                         COALESCE(d."forename" || ' ' || d."surname", p.driver_name, rl.driver_code) AS driver_name,
                         COALESCE(p.team_name, r_info.team_name) AS team_name,
-                        r_info.position_order,
+                        COALESCE(p_sess.position, r_info.position_order) AS position_order,
                         rl.lap_number,
                         rl.lap_time_ms,
                         COALESCE(rl.lap_time_sec, ROUND((rl.lap_time_ms / 1000.0)::numeric, 3)::double precision) AS lap_time_sec,
@@ -334,6 +363,14 @@ class TelemetryRepository(ITelemetryRepository):
                         LIMIT 1
                     ) p ON TRUE
                     LEFT JOIN LATERAL (
+                        SELECT pr.position
+                        FROM public.fastf1_practice_results pr
+                        WHERE pr.year = rl.year AND pr.round = rl.round
+                          AND pr.session_type = rl.session_type
+                          AND pr.driver_code = rl.driver_code
+                        LIMIT 1
+                    ) p_sess ON TRUE
+                    LEFT JOIN LATERAL (
                         SELECT
                             con."name" AS team_name,
                             res."positionOrder" AS position_order
@@ -348,13 +385,15 @@ class TelemetryRepository(ITelemetryRepository):
                         LIMIT 1
                     ) r_info ON TRUE
                     WHERE rl.year = %s AND rl.round = %s AND rl.session_type = %s
-                    ORDER BY COALESCE(r_info.position_order, 999) ASC, rl.driver_code ASC, rl.lap_number ASC;
+                    ORDER BY COALESCE(p_sess.position, r_info.position_order, 999) ASC, rl.driver_code ASC, rl.lap_number ASC;
                 """, (year, round_no, sess))
                 rows = cur.fetchall()
                 if rows:
                     return rows
 
-            # 2. Fallback to public.lap_times + public.pit_stops + public.fastf1_tyre_stints
+            # 2. Fallback to public.lap_times + public.pit_stops + public.fastf1_tyre_stints (Race only)
+            if sess != "R":
+                return []
             cur.execute("""
                 SELECT
                     d."driverId" AS driver_id,
