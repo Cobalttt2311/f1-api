@@ -63,7 +63,7 @@ class AnalyticsRepository(IAnalyticsRepository):
                 WHERE r."grid" = 1 
                   AND rc."year" >= %s
                 GROUP BY rc."year"
-                ORDER BY rc."year" DESC;
+                ORDER BY pole_to_win_percentage DESC, rc."year" DESC;
             """, (start_year,))
             return cur.fetchall()
 

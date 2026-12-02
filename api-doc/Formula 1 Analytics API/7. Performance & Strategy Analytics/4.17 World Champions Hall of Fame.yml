@@ -1,0 +1,43 @@
+info:
+  name: 4.17 World Champions Hall of Fame
+  type: http
+  seq: 17
+
+http:
+  method: GET
+  url: "{{prodUrl}}/v1/analytics/hall-of-fame"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  Get Formula 1 World Drivers' Champions Hall of Fame profiles, championship years, editorial bios, and career stats.
+
+  ### Example Response (200 OK)
+  ```json
+  {
+    "success": true,
+    "message": "Hall of Fame champions retrieved successfully.",
+    "data": [
+      {
+        "slug": "lewis-hamilton",
+        "driver_id": 1,
+        "driver_name": "Lewis Hamilton",
+        "nationality": "British",
+        "championship_years": "2008, 2014, 2015, 2017, 2018, 2019, 2020",
+        "titles_count": 7,
+        "bio": "Seven-time Formula 1 World Champion...",
+        "image_path": "/assets/hall_of_fame/lewis-hamilton.webp",
+        "source_url": "https://www.formula1.com/en/information/drivers-hall-of-fame-lewis-hamilton...",
+        "driver_wiki_url": "http://en.wikipedia.org/wiki/Lewis_Hamilton",
+        "total_wins": 105,
+        "total_podiums": 202
+      }
+    ]
+  }
+  ```

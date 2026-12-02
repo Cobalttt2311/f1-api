@@ -194,6 +194,7 @@ All endpoints are versioned under the `/api/v1` prefix.
 | `GET` | `/api/v1/analytics/constructor-one-twos` | Constructor 1-2 finish history |
 | `GET` | `/api/v1/analytics/youngest-winners` | Youngest race winners in F1 history |
 | `GET` | `/api/v1/analytics/circuit-masters` | Drivers with the most wins at specific circuits |
+| `GET` | `/api/v1/analytics/hall-of-fame` | World Drivers' Champions Hall of Fame profiles, titles, & bios |
 
 ### 7. FastF1 Telemetry & Live Replay (`/api/v1/telemetry`)
 | Method | Endpoint | Query Params | Description |

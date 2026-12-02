@@ -924,6 +924,42 @@
             },
             "description": "Get latest database ETL synchronization timestamp and status from PostgreSQL etl_metadata table."
           }
+        },
+        {
+          "name": "4.17 World Champions Hall of Fame",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analytics/hall-of-fame",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analytics",
+                "hall-of-fame"
+              ]
+            },
+            "description": "Get Formula 1 World Drivers' Champions Hall of Fame profiles, championship years, editorial bios, and career stats."
+          },
+          "response": [
+            {
+              "name": "Example Response (200 OK)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/analytics/hall-of-fame",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["analytics", "hall-of-fame"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"success\": true,\n  \"message\": \"Hall of Fame champions retrieved successfully.\",\n  \"data\": [\n    {\n      \"slug\": \"lewis-hamilton\",\n      \"driver_id\": 1,\n      \"driver_name\": \"Lewis Hamilton\",\n      \"nationality\": \"British\",\n      \"championship_years\": \"2008, 2014, 2015, 2017, 2018, 2019, 2020\",\n      \"titles_count\": 7,\n      \"bio\": \"Seven-time Formula 1 World Champion...\",\n      \"image_path\": \"/assets/hall_of_fame/lewis-hamilton.webp\",\n      \"total_wins\": 105,\n      \"total_podiums\": 202\n    }\n  ]\n}"
+            }
+          ]
         }
       ]
     },
