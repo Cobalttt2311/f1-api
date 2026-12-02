@@ -9,7 +9,7 @@ from models.analytics import (
     FastestSpeedItem, AllTimeWinnerItem, TeammateQualiBattleItem,
     DriverRollingFormItem, CumulativePointsItem, ConstructorOneTwoItem,
     YoungestWinnerItem, CircuitMasterItem,
-    LastSyncMetadataItem
+    LastSyncMetadataItem, HallOfFameChampionItem
 )
 from utils.messages.success_message import SuccessMessage
 from utils.responses.base_response import BaseResponse
@@ -113,3 +113,9 @@ def get_last_sync(service: IAnalyticsService = Depends(get_service)):
     data = service.get_last_sync_metadata()
     message = "Last sync metadata retrieved." if data else "No ETL metadata found."
     return BaseResponse.ok(data=data, message=message)
+
+@router.get("/hall-of-fame", response_model=BaseResponse[List[HallOfFameChampionItem]])
+def get_hall_of_fame(service: IAnalyticsService = Depends(get_service)):
+    """Get Formula 1 World Champions Hall of Fame profiles, titles, and bios."""
+    data = service.get_hall_of_fame()
+    return BaseResponse.ok(data=data, message="Hall of Fame champions retrieved successfully.")

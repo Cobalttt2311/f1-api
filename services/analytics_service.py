@@ -8,7 +8,7 @@ from models.analytics import (
     HighDNFCircuitItem, DeepGridWinItem, LapsLedItem,
     FastestSpeedItem, AllTimeWinnerItem, TeammateQualiBattleItem,
     DriverRollingFormItem, CumulativePointsItem, ConstructorOneTwoItem,
-    YoungestWinnerItem, CircuitMasterItem
+    YoungestWinnerItem, CircuitMasterItem, HallOfFameChampionItem
 )
 from typing import List, Optional
 
@@ -71,6 +71,10 @@ class AnalyticsService(IAnalyticsService):
     def get_circuit_masters(self, limit: int = 15) -> List[CircuitMasterItem]:
         rows = self.repo.get_circuit_masters(limit)
         return [CircuitMasterItem(**r) for r in rows]
+
+    def get_hall_of_fame(self) -> List[HallOfFameChampionItem]:
+        rows = self.repo.get_hall_of_fame()
+        return [HallOfFameChampionItem(**r) for r in rows]
 
     def get_last_sync_metadata(self) -> Optional[LastSyncMetadataItem]:
         row = self.repo.get_last_sync_metadata()

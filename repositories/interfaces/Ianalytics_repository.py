@@ -46,3 +46,6 @@ class IAnalyticsRepository(ABC):
 
     @abstractmethod
     def get_last_sync_metadata(self) -> Optional[Dict[str, Any]]: ...
+
+    @abstractmethod
+    def get_hall_of_fame(self) -> List[Dict[str, Any]]: ...

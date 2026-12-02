@@ -363,3 +363,36 @@ class AnalyticsRepository(IAnalyticsRepository):
                 LIMIT 1;
             """)
             return cur.fetchone()
+
+    def get_hall_of_fame(self) -> List[Dict[str, Any]]:
+        with get_db_cursor() as cur:
+            cur.execute("SELECT to_regclass('public.f1_hall_of_fame') AS tbl;")
+            reg = cur.fetchone()
+            if not reg or not reg.get("tbl"):
+                return []
+            cur.execute("""
+                SELECT
+                    h.slug,
+                    h.driver_id,
+                    h.driver_name,
+                    COALESCE(h.nationality, d."nationality") AS nationality,
+                    h.championship_years,
+                    h.titles_count,
+                    h.bio,
+                    h.image_path,
+                    h.source_url,
+                    d."url" AS driver_wiki_url,
+                    COALESCE(stats.total_wins, 0)::int AS total_wins,
+                    COALESCE(stats.total_podiums, 0)::int AS total_podiums
+                FROM public.f1_hall_of_fame h
+                LEFT JOIN public.drivers d ON h.driver_id = d."driverId"
+                LEFT JOIN LATERAL (
+                    SELECT
+                        COUNT(CASE WHEN r."positionOrder" = 1 THEN 1 END) AS total_wins,
+                        COUNT(CASE WHEN r."positionOrder" IN (1, 2, 3) THEN 1 END) AS total_podiums
+                    FROM public.results r
+                    WHERE r."driverId" = h.driver_id
+                ) stats ON h.driver_id IS NOT NULL
+                ORDER BY h.titles_count DESC, h.championship_years DESC, h.driver_name ASC;
+            """)
+            return cur.fetchall()

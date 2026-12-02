@@ -114,3 +114,18 @@ class LastSyncMetadataItem(BaseModel):
     last_synced_at_wib: Optional[str] = None
     status: Optional[str] = None
     total_tables_synced: Optional[int] = None
+
+
+class HallOfFameChampionItem(BaseModel):
+    slug: str
+    driver_id: Optional[int] = None
+    driver_name: str
+    nationality: Optional[str] = None
+    championship_years: Optional[str] = None
+    titles_count: int = 1
+    bio: str
+    image_path: Optional[str] = None
+    source_url: Optional[str] = None
+    driver_wiki_url: Optional[str] = None
+    total_wins: int = 0
+    total_podiums: int = 0

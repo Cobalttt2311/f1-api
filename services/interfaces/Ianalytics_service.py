@@ -6,7 +6,7 @@ from models.analytics import (
     HighDNFCircuitItem, DeepGridWinItem, LapsLedItem,
     FastestSpeedItem, AllTimeWinnerItem, TeammateQualiBattleItem,
     DriverRollingFormItem, CumulativePointsItem, ConstructorOneTwoItem,
-    YoungestWinnerItem, CircuitMasterItem
+    YoungestWinnerItem, CircuitMasterItem, HallOfFameChampionItem
 )
 
 class IAnalyticsService(ABC):
@@ -54,3 +54,6 @@ class IAnalyticsService(ABC):
 
     @abstractmethod
     def get_last_sync_metadata(self) -> Optional[LastSyncMetadataItem]: ...
+
+    @abstractmethod
+    def get_hall_of_fame(self) -> List[HallOfFameChampionItem]: ...
