@@ -17,7 +17,7 @@ from repositories.v2.interfaces.Iweekend_hub_repository import IWeekendHubReposi
 from repositories.v2.weekend_hub_repository import WeekendHubRepositoryV2
 from services.v2.calendar_service import format_weekend_range
 from services.v2.interfaces.Iweekend_hub_service import IWeekendHubServiceV2
-from utils.query_helpers import format_ms_to_lap_str
+from utils.query_helpers import format_driver_number, format_ms_to_lap_str
 
 
 class WeekendHubServiceV2(IWeekendHubServiceV2):
@@ -76,12 +76,12 @@ class WeekendHubServiceV2(IWeekendHubServiceV2):
         rows = self.repo.get_race_results(year, round_no, sort_by, sort_dir)
         items: List[WeekendRaceResultItem] = []
         for idx, r in enumerate(rows):
-            is_fl = str(r.get("fastest_lap_rank")) == "1"
+            is_fl = format_driver_number(r.get("fastest_lap_rank")) == "1"
             time_or_retired = r.get("race_time_or_gap") or r.get("status") or "Finished"
             items.append(
                 WeekendRaceResultItem(
                     finish_position=str(r.get("finish_position") or (idx + 1)),
-                    car_number=str(r["car_number"]) if r.get("car_number") not in (None, "", "\\N") else None,
+                    car_number=format_driver_number(r.get("car_number")),
                     starting_grid=int(r["starting_grid"]) if r.get("starting_grid") is not None else None,
                     driver_code=r.get("driver_code"),
                     driver_name=r.get("driver_name") or "-",
@@ -110,7 +110,7 @@ class WeekendHubServiceV2(IWeekendHubServiceV2):
             items.append(
                 WeekendStartingGridItem(
                     starting_grid_position=grid_pos,
-                    car_number=str(g["car_number"]) if g.get("car_number") not in (None, "", "\\N") else None,
+                    car_number=format_driver_number(g.get("car_number")),
                     driver_code=g.get("driver_code"),
                     driver_name=g.get("driver_name") or "-",
                     team_name=g.get("team_name") or "-",
@@ -173,7 +173,7 @@ class WeekendHubServiceV2(IWeekendHubServiceV2):
         return [
             WeekendSprintResultItem(
                 finish_position=str(s.get("finish_position") or (idx + 1)),
-                car_number=str(s["car_number"]) if s.get("car_number") not in (None, "", "\\N") else None,
+                car_number=format_driver_number(s.get("car_number")),
                 starting_grid=int(s["starting_grid"]) if s.get("starting_grid") is not None else None,
                 driver_code=s.get("driver_code"),
                 driver_name=s.get("driver_name") or "-",

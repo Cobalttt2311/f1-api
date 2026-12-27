@@ -72,7 +72,7 @@ class DirectoryRepositoryV2(IDirectoryRepositoryV2):
         q = (search or "").strip()
         like = f"%{q}%"
         allowed = {
-            "permanent_number": "CASE WHEN \"number\" ~ '^[0-9]+$' THEN \"number\"::int ELSE 9999 END",
+            "permanent_number": "CASE WHEN \"number\"::text ~ '^[0-9]+(\\.[0-9]+)?$' THEN \"number\"::numeric::int ELSE 9999 END",
             "full_name": '("forename" || \' \' || "surname")',
             "nationality": '"nationality"',
         }

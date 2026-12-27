@@ -36,7 +36,7 @@ class WeekendHubRepositoryV2(IWeekendHubRepositoryV2):
     ) -> List[Dict[str, Any]]:
         allowed = {
             "finish_position": 'r."positionOrder"',
-            "car_number": "CASE WHEN d.\"number\" ~ '^[0-9]+$' THEN d.\"number\"::int ELSE 9999 END",
+            "car_number": "CASE WHEN d.\"number\"::text ~ '^[0-9]+(\\.[0-9]+)?$' THEN d.\"number\"::numeric::int ELSE 9999 END",
             "starting_grid": 'COALESCE(r."grid", 999)',
             "driver_name": '(d."forename" || \' \' || d."surname")',
             "team_name": 'c."name"',
@@ -76,7 +76,7 @@ class WeekendHubRepositoryV2(IWeekendHubRepositoryV2):
     ) -> List[Dict[str, Any]]:
         allowed = {
             "starting_grid_position": '(CASE WHEN r."grid" = 0 THEN 999 ELSE COALESCE(r."grid", 998) END)',
-            "car_number": "CASE WHEN d.\"number\" ~ '^[0-9]+$' THEN d.\"number\"::int ELSE 9999 END",
+            "car_number": "CASE WHEN d.\"number\"::text ~ '^[0-9]+(\\.[0-9]+)?$' THEN d.\"number\"::numeric::int ELSE 9999 END",
             "driver_name": '(d."forename" || \' \' || d."surname")',
             "team_name": 'c."name"',
             "qualifying_position": 'COALESCE(q."position", 999)',
@@ -218,7 +218,7 @@ class WeekendHubRepositoryV2(IWeekendHubRepositoryV2):
     ) -> List[Dict[str, Any]]:
         allowed = {
             "finish_position": 'sr."positionOrder"',
-            "car_number": "CASE WHEN d.\"number\" ~ '^[0-9]+$' THEN d.\"number\"::int ELSE 9999 END",
+            "car_number": "CASE WHEN d.\"number\"::text ~ '^[0-9]+(\\.[0-9]+)?$' THEN d.\"number\"::numeric::int ELSE 9999 END",
             "starting_grid": 'COALESCE(sr."grid", 999)',
             "driver_name": '(d."forename" || \' \' || d."surname")',
             "team_name": 'c."name"',
