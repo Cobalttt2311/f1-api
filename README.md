@@ -1,98 +1,86 @@
-# 🏎️ Formula 1 REST API (`f1-api`)
+# 🏎️ Formula 1 Analytics REST API (`f1-api`)
 
-An enterprise-grade, high-performance RESTful API built with **FastAPI** providing comprehensive Formula 1 historical data, season standings, race weekend telemetry, starting grids, lap progressions, and strategic performance analytics from 1950 to modern seasons.
+A high-performance RESTful API built with **FastAPI** and **PostgreSQL**, providing Formula 1 historical archives (1950 – present), season standings, race weekend telemetry, FastF1 car telemetry analysis, and strategic insights.
 
----
-
-## 📌 Data Source & Ecosystem
-
-The relational database powering this API is extracted, transformed, and loaded using the dedicated **F1 Race Data ETL Pipeline**, and consumed by the **Tifosi** web application:
-
-🔗 **Live Web Dashboard**: [Tifosi - Telemetry & Information for Formula One Statistics & Insights](https://f1-view-nine.vercel.app/dashboard)  
-🔗 **ETL Pipeline Repository**: [https://github.com/Cobalttt2311/f1-race-data](https://github.com/Cobalttt2311/f1-race-data)
-
-> **Note**: Before running this API, ensure that your PostgreSQL database has been initialized and populated by running the ETL pipeline from the repository above.
+Supports **two API versions**:
+- **`/api/v2` (Recommended — Lean BFF & Server-Compute):** Component-scoped minimal projections (zero over-fetching), server-side `search`, `sort_by`/`sort_dir`, `page`/`limit` pagination, and backend-computed telemetry math (`% Full Throttle / Heavy Braking / Cornering`, `delta`, corner speed zones, track map SVG geometry, laptime matrix, and tyre stint timelines).
+- **`/api/v1` (Legacy — Backward Compatible):** Original endpoints preserved for existing integrations.
 
 ---
 
-## 🏗️ Architecture & Design Pattern
+## 📌 Ecosystem
 
-The API is architected using the **Controller-Service-Repository (CSR)** Clean Architecture pattern to ensure strict separation of concerns, maintainability, and scalability:
+| Component | Repository / Link | Description |
+| --- | --- | --- |
+| **Live Web App** | [Tifosi F1 Dashboard](https://f1-view-nine.vercel.app/dashboard) | React 19 + Vite + TanStack Query + Zustand thin client |
+| **Backend API (This Repo)** | `f1-api` | FastAPI CSR + v2 BFF + Native Rust Pydantic JSON + TTL Cache + Edge `Cache-Control` |
+| **ETL Pipeline** | [f1-race-data](https://github.com/Cobalttt2311/f1-race-data) | Automated Kaggle + FastF1 ingestion into PostgreSQL |
+
+---
+
+## 🏗️ Architecture
 
 ```text
 f1-api/
-├── controllers/          # API Routers & HTTP Request Handlers (FastAPI Routers)
-│   ├── analytics_controller.py
-│   ├── circuits_controller.py
-│   ├── constructors_controller.py
-│   ├── drivers_controller.py
-│   ├── races_controller.py
-│   ├── seasons_controller.py
-│   └── standings_controller.py
-├── services/             # Business Logic Layer & Data Transformations
-├── repositories/         # Database Access Layer (Direct PostgreSQL queries via Psycopg2)
-├── models/               # Pydantic Schemas & DTOs (Data Transfer Objects)
-├── core/                 # App Settings & Database Connection Pool
-│   ├── config.py
-│   └── database.py
-├── utils/                # Standardized JSON response envelopes & status messages
-├── Formula_1_API.postman_collection.json # Ready-to-import Postman Collection
-├── main.py               # Application entrypoint & middleware configuration
-├── requirements.txt      # Python dependencies
-└── .env.example          # Environment variables template
+├── controllers/
+│   ├── *.py                     # v1 Legacy routers (/api/v1)
+│   └── v2/                      # v2 Lean BFF & Server-Compute routers (/api/v2)
+│       ├── dashboard_controller.py
+│       ├── calendar_controller.py
+│       ├── weekend_hub_controller.py
+│       ├── standings_controller.py
+│       ├── directory_controller.py
+│       ├── race_analytics_controller.py
+│       └── season_insights_controller.py
+├── services/
+│   ├── interfaces/              # v1 Service ABC interfaces
+│   ├── *.py                     # v1 Services
+│   └── v2/
+│       ├── interfaces/          # v2 Service ABC interfaces (I*ServiceV2)
+│       ├── race_analytics_compute.py
+│       └── *_service.py         # v2 Services implementing I*ServiceV2
+├── repositories/
+│   ├── interfaces/              # v1 Repository ABC interfaces
+│   ├── *.py                     # v1 Repositories
+│   └── v2/
+│       ├── interfaces/          # v2 Repository ABC interfaces (I*RepositoryV2)
+│       └── *_repository.py      # v2 Repositories implementing I*RepositoryV2
+├── models/
+│   ├── *.py                     # v1 Pydantic DTOs
+│   └── v2/                      # v2 Lean Pydantic schemas
+├── core/
+│   ├── config.py                # Settings (API_V1_PREFIX, API_V2_PREFIX, DB env)
+│   ├── database.py              # Thread-safe psycopg2 connection pool
+│   └── cache.py                 # TTLCache (historical vs active season) & table_exists cache
+├── utils/
+│   ├── query_helpers.py         # Whitelisted sorting, PaginatedData, formatting helpers
+│   ├── messages/
+│   └── responses/
+├── api-doc/                     # OpenCollection (Bruno) documentation (v1 + v2)
+├── Formula_1_API.postman_collection.json
+├── main.py                      # FastAPI entrypoint (Rust Pydantic JSON + GZip + Cache-Control)
+└── requirements.txt
 ```
 
-### Key Architectural Highlights:
-* **Standardized JSON Envelope**: All endpoints return unified response structures (`{ "status": true, "message": "...", "data": [...] }`).
-* **Optimized Raw SQL**: Database operations use direct, index-optimized SQL via `psycopg2` and `RealDictCursor` for low latency responses.
-* **CORS Enabled**: Out-of-the-box support for web clients, frontends, and mobile apps.
+### Performance Highlights
+- **FastAPI Native Pydantic v2 Rust JSON Serialization**: Direct Rust-level JSON encoding via `response_model` for fast telemetry traces and lap matrices without Python dict overhead.
+- **Smart `Cache-Control` Headers**: Historical seasons (`year < current_year`) receive long CDN/browser cache lifetimes (`max-age=3600, s-maxage=86400, stale-while-revalidate=86400`); active season data uses short revalidation (`max-age=60, s-maxage=300, stale-while-revalidate=600`).
+- **In-Memory `TTLCache`**: Warm process caching for heavy telemetry & standings computations plus one-time `table_exists` caching.
+- **32 Composite PostgreSQL Indexes**: Dedicated indexes across `races`, `results`, `driver_standings`, `constructor_standings`, `qualifying`, `lap_times`, `pit_stops`, `drivers`, `constructors`, `circuits`, `f1_hall_of_fame`, and all `fastf1_*` tables.
 
 ---
 
-## ⚙️ Prerequisites
+## ⚙️ Setup & Running Locally
 
-* **Python**: `3.10` or higher
-* **PostgreSQL Database**: Version 14, 15, or 16 (Local or Cloud instance such as Supabase / AWS RDS)
-* Populated tables from the [f1-race-data ETL Pipeline](https://github.com/Cobalttt2311/f1-race-data)
-
----
-
-## 🚀 Installation & Setup
-
-### 1. Clone or Open the Repository
-```bash
+```powershell
 cd f1-api
-```
-
-### 2. Create and Activate Virtual Environment
-* **Windows (PowerShell)**:
-  ```powershell
-  python -m venv venv
-  .\venv\Scripts\Activate.ps1
-  ```
-* **Linux / macOS**:
-  ```bash
-  python3 -m venv venv
-  source venv/bin/activate
-  ```
-
-### 3. Install Dependencies
-```bash
+python -m venv venv
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-### 4. Configure Environment Variables
-Create a `.env` file in the root directory by copying `.env.example`:
-
-```bash
-# Windows
 copy .env.example .env
-
-# Linux / macOS
-cp .env.example .env
 ```
 
-Edit `.env` to match your PostgreSQL credentials:
+Configure PostgreSQL credentials in `.env`:
 ```env
 DB_USER=postgres
 DB_PASSWORD=your_database_password
@@ -101,205 +89,98 @@ DB_PORT=5432
 DB_NAME=formula_one
 ```
 
----
-
-## ▶️ Running the API Server
-
-Start the server locally using **Uvicorn** with hot-reload:
-
-```bash
+Run the FastAPI server:
+```powershell
 uvicorn main:app --reload --port 8000
 ```
 
-Once started, the API will be available at:
-* **Base URL**: `http://127.0.0.1:8000`
-* **Health Check**: `http://127.0.0.1:8000/`
+- **Swagger UI:** `http://127.0.0.1:8000/docs`
+- **ReDoc:** `http://127.0.0.1:8000/redoc`
 
 ---
 
-## 📖 Interactive API Documentation
+## 📡 API v2 Endpoints (`/api/v2` — Lean BFF & Server-Compute)
 
-FastAPI provides automated, interactive API documentation out of the box:
-
-* **Swagger UI (Interactive)**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)  
-  *Explore and execute API calls directly from your browser.*
-* **ReDoc (Specification)**: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)  
-  *Clean, human-readable API reference.*
-
----
-
-## 📡 API Endpoints Overview
-
-All endpoints are versioned under the `/api/v1` prefix.
-
-### 1. Seasons (`/api/v1/seasons`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/seasons` | List all historical seasons (1950 - present) |
-| `GET` | `/api/v1/seasons/{year}/circuits` | Circuits hosted in a specific season |
-| `GET` | `/api/v1/seasons/{year}/drivers` | Drivers who competed in a specific season |
-| `GET` | `/api/v1/seasons/{year}/constructors` | Constructors in a specific season |
-| `GET` | `/api/v1/seasons/{year}/lineups` | Driver lineups per constructor for a season |
-| `GET` | `/api/v1/seasons/{year}/winners` | Grand Prix winners of a season |
-| `GET` | `/api/v1/seasons/{year}/pole-sitters` | Pole position sitters across a season |
-
-### 2. Standings (`/api/v1/standings`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/standings/drivers/latest` | Latest driver championship standings |
-| `GET` | `/api/v1/standings/constructors/latest` | Latest constructor championship standings |
-| `GET` | `/api/v1/standings/drivers?year={year}` | Driver standings filtered by season |
-| `GET` | `/api/v1/standings/constructors?year={year}` | Constructor standings filtered by season |
-
-### 3. Races & Race Weekends (`/api/v1/races`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/races/calendar?year={year}` | Race calendar schedule with session dates and times |
-| `GET` | `/api/v1/races/{year}/{round_no}/practice-schedule` | Practice session schedules (FP1, FP2, FP3) |
-| `GET` | `/api/v1/races/{year}/sprint-schedule` | Sprint race schedules for a season |
-| `GET` | `/api/v1/races/{year}/{round_no}/results` | Full Grand Prix race classification & points |
-| `GET` | `/api/v1/races/{year}/{round_no}/qualifying` | Q1, Q2, Q3 qualifying timing data |
-| `GET` | `/api/v1/races/{year}/{round_no}/sprint` | Sprint race classification results |
-| `GET` | `/api/v1/races/{year}/{round_no}/pit-stops` | Pit stop telemetry (stop number, lap, duration) |
-| `GET` | `/api/v1/races/{year}/{race_id}/starting-grid` | Official starting grid positions |
-| `GET` | `/api/v1/races/{year}/{round_no}/lap-chart` | Lap-by-lap driver positions (P1–P22) |
-
-### 4. Drivers & Constructors (`/api/v1/drivers`, `/api/v1/constructors`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/drivers` | Directory of all Formula 1 drivers |
-| `GET` | `/api/v1/drivers/{driver_id}/profile` | Driver career profile, podiums, wins, and championship titles |
-| `GET` | `/api/v1/constructors` | Directory of all Formula 1 constructors |
-
-### 5. Circuits (`/api/v1/circuits`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/circuits` | List of all Grand Prix circuits and coordinates |
-| `GET` | `/api/v1/circuits/{circuit_id}/history` | Historical winners and pole sitters for a circuit |
-
-### 6. Strategy & Performance Analytics (`/api/v1/analytics`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/analytics/biggest-movers` | Drivers with greatest positions gained during a race |
-| `GET` | `/api/v1/analytics/pit-stop-efficiency` | Team pit stop durations and rankings |
-| `GET` | `/api/v1/analytics/pole-to-win-rate` | Pole position conversion rate to race victory |
-| `GET` | `/api/v1/analytics/high-dnf-circuits` | Circuits with highest retirement rates |
-| `GET` | `/api/v1/analytics/deep-grid-wins` | Historic wins started from deep on the grid |
-| `GET` | `/api/v1/analytics/most-laps-led` | Most laps led by driver and season |
-| `GET` | `/api/v1/analytics/fastest-speeds` | Highest trap speeds recorded |
-| `GET` | `/api/v1/analytics/all-time-winners` | All-time race victory leaderboard |
-| `GET` | `/api/v1/analytics/teammate-qualifying` | Head-to-head teammate qualifying duel comparison |
-| `GET` | `/api/v1/analytics/driver-form` | Rolling form and points over recent races |
-| `GET` | `/api/v1/analytics/points-progression` | Cumulative points progression race-by-race |
-| `GET` | `/api/v1/analytics/constructor-one-twos` | Constructor 1-2 finish history |
-| `GET` | `/api/v1/analytics/youngest-winners` | Youngest race winners in F1 history |
-| `GET` | `/api/v1/analytics/circuit-masters` | Drivers with the most wins at specific circuits |
-| `GET` | `/api/v1/analytics/hall-of-fame` | World Drivers' Champions Hall of Fame profiles, titles, & bios |
-
-### 7. FastF1 Telemetry & Live Replay (`/api/v1/telemetry`)
+### 1. Dashboard (`/api/v2/dashboard`)
 | Method | Endpoint | Query Params | Description |
-|---|---|---|---|
-| `GET` | `/api/v1/telemetry/{year}/available-rounds` | — | List rounds in `{year}` with FastF1 telemetry data |
-| `GET` | `/api/v1/telemetry/{year}/{round_no}/overview` | `session=Q\|R` | Weather summary & available driver laps |
-| `GET` | `/api/v1/telemetry/{year}/{round_no}/lap-comparison` | `session=Q\|R`, `drivers=RUS,ANT` | Downsampled `Distance`, `TimeMs`, `Speed`, `Throttle`, `Brake`, `nGear`, `X/Y`, and circuit `corners` (`T1..Tn`) |
-| `GET` | `/api/v1/telemetry/{year}/{round_no}/stints` | `session=R\|S` | Tyre compound stints (`SOFT`, `MEDIUM`, `HARD`, `INTERMEDIATE`, `WET`) per driver |
-| `GET` | `/api/v1/telemetry/{year}/{round_no}/sectors` | `session=Q\|S\|R\|SQ` | Best Sector 1/2/3 times (with purple-sector flags) & speed traps (`I1`, `I2`, `FL`, `ST`) |
-| `GET` | `/api/v1/telemetry/{year}/{round_no}/practices` | `session=FP1\|FP2\|FP3` *(optional)* | Practice session leaderboards, gaps, tyre compounds, & laps completed |
-| `GET` | `/api/v1/telemetry/{year}/{round_no}/race-laps` | `session=R\|Q\|S\|SQ\|FP1\|FP2\|FP3` | Lap-by-lap lap times (formatted `m:ss.fff`), pit-in/pit-out markers, & tyre compound per driver |
-| `GET` | `/api/v1/telemetry/{year}/{round_no}/lap-sessions` | — | List available session codes (`R`, `Q`, `S`, `SQ`, `FP1`, `FP2`, `FP3`) with lap records for a round |
-| `GET` | `/api/v1/telemetry/{year}/{round_no}/sprint-qualifying` | — | Sprint Qualifying (`SQ1`, `SQ2`, `SQ3`) classification for a sprint weekend |
+| --- | --- | --- | --- |
+| `GET` | `/api/v2/dashboard/spotlight` | `year` | Active/next Grand Prix spotlight + UTC countdown timestamp |
+| `GET` | `/api/v2/dashboard/schedule` | `year` | Lean season schedule (`round`, `GP`, `circuit`, `date`, `status` only) |
+| `GET` | `/api/v2/dashboard/top-drivers` | `year`, `limit=5` | Top N drivers for Dashboard cards & Top 5 table |
+| `GET` | `/api/v2/dashboard/top-constructor` | `year` | Current P1 Constructor card |
 
-#### Example Requests & Responses
+### 2. Calendar, Practices & Sprints (`/api/v2/calendar`, `/api/v2/practices`, `/api/v2/sprints`)
+| Method | Endpoint | Query Params | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v2/calendar/rounds` | `year` | Left-rail GP list + precomputed next session countdown target |
+| `GET` | `/api/v2/calendar/round-detail` | `year`, `round_no`, `tz=WIB\|UTC` | Selected round sessions formatted in requested timezone + track info |
+| `GET` | `/api/v2/practices/view` | `year`, `round_no`, `tz=WIB\|UTC` | Round picker options + formatted FP1/FP2/FP3 timetable |
+| `GET` | `/api/v2/sprints/view` | `year`, `tz=WIB\|UTC` | Season sprint weekends pre-formatted in requested timezone |
 
-**1. Sprint Qualifying (`GET /api/v1/telemetry/2026/2/sprint-qualifying`)**
-```bash
-curl -s "http://127.0.0.1:8000/api/v1/telemetry/2026/2/sprint-qualifying"
-```
-```json
-{
-  "status": true,
-  "message": "Sprint Qualifying results retrieved successfully.",
-  "data": [
-    {
-      "position": 1,
-      "driver_id": 847,
-      "car_number": 63,
-      "driver_code": "RUS",
-      "driver_name": "George Russell",
-      "driver_wiki_url": "http://en.wikipedia.org/wiki/George_Russell_(racing_driver)",
-      "constructor_id": 131,
-      "team_name": "Mercedes",
-      "constructor_wiki_url": "http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One",
-      "sq1_ms": 93030.0,
-      "sq1_str": "1:33.030",
-      "sq2_ms": 92241.0,
-      "sq2_str": "1:32.241",
-      "sq3_ms": 91520.0,
-      "sq3_str": "1:31.520"
-    }
-  ]
-}
-```
+### 3. Weekend Hub (`/api/v2/weekend-hub`)
+| Method | Endpoint | Query Params | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v2/weekend-hub/header` | `year`, `round_no` | Lean hero banner, round options, and available session tabs (2026+ FP rule) |
+| `GET` | `/api/v2/weekend-hub/race-results` | `year`, `round_no`, `sort_by`, `sort_dir` | Server-sorted Race classification |
+| `GET` | `/api/v2/weekend-hub/starting-grid` | `year`, `round_no`, `sort_by`, `sort_dir` | Server-sorted Official Starting Grid (`round_no` directly) |
+| `GET` | `/api/v2/weekend-hub/qualifying` | `year`, `round_no`, `sort_by`, `sort_dir` | Server-sorted Qualifying Q1/Q2/Q3 |
+| `GET` | `/api/v2/weekend-hub/sprint-qualifying` | `year`, `round_no`, `sort_by`, `sort_dir` | Server-ranked Sprint Qualifying SQ1/SQ2/SQ3 |
+| `GET` | `/api/v2/weekend-hub/sprint-results` | `year`, `round_no`, `sort_by`, `sort_dir` | Server-sorted Sprint Race classification |
+| `GET` | `/api/v2/weekend-hub/pit-stops` | `year`, `round_no`, `sort_by`, `sort_dir` | Server-sorted Pit Stop telemetry |
+| `GET` | `/api/v2/weekend-hub/practice` | `year`, `round_no`, `session=FP1\|FP2\|FP3`, `sort_by`, `sort_dir` | Single-session Practice leaderboard with server-computed leader gap |
 
-**2. Available Lap Sessions (`GET /api/v1/telemetry/2026/2/lap-sessions`)**
-```bash
-curl -s "http://127.0.0.1:8000/api/v1/telemetry/2026/2/lap-sessions"
-```
-```json
-{
-  "status": true,
-  "message": "Available laptime sessions retrieved successfully.",
-  "data": ["R", "Q", "S", "SQ", "FP1"]
-}
-```
+### 4. Standings (`/api/v2/standings`)
+| Method | Endpoint | Query Params | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v2/standings/drivers` | `year`, `sort_by`, `sort_dir` | Podium top 3 + server-sorted Drivers Championship table |
+| `GET` | `/api/v2/standings/constructors` | `year`, `sort_by`, `sort_dir` | Podium top 3 + server-sorted Constructors Championship table |
 
-**3. Laptime Records (`GET /api/v1/telemetry/2026/2/race-laps?session=SQ`)**
-```bash
-curl -s "http://127.0.0.1:8000/api/v1/telemetry/2026/2/race-laps?session=SQ"
-```
-```json
-{
-  "status": true,
-  "message": "Laptime records retrieved successfully.",
-  "data": [
-    {
-      "driver_id": 847,
-      "driver_code": "RUS",
-      "driver_name": "George Russell",
-      "team_name": "Mercedes",
-      "position_order": 1,
-      "lap_number": 1,
-      "lap_time_ms": 114250.0,
-      "lap_time_sec": 114.25,
-      "lap_time_str": "1:54.250",
-      "is_pit_out": true,
-      "is_pit_in": false,
-      "compound": "MEDIUM"
-    }
-  ]
-}
-```
+### 5. Drivers, Constructors & Circuits (`/api/v2/drivers`, `/api/v2/constructors`, `/api/v2/circuits`)
+| Method | Endpoint | Query Params | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v2/drivers/season` | `year`, `search` | Season driver cards with `driver_id` & `permanent_number` joined in SQL |
+| `GET` | `/api/v2/drivers/directory` | `search`, `sort_by`, `sort_dir`, `page`, `limit` | Paginated, server-searched & server-sorted all-time Drivers archive |
+| `GET` | `/api/v2/drivers/profile` | `driver_id`, `year` *(optional)* | Pre-formatted Driver career dossier modal |
+| `GET` | `/api/v2/constructors/season` | `year`, `search` | Season constructor cards with embedded driver lineup chips |
+| `GET` | `/api/v2/constructors/directory` | `search`, `sort_by`, `sort_dir`, `page`, `limit` | Paginated, server-searched & server-sorted all-time Constructors archive |
+| `GET` | `/api/v2/circuits/directory` | `search`, `page`, `limit` | Fast paginated Circuits card grid (no historical `results` scan) |
+| `GET` | `/api/v2/circuits/detail` | `circuit_id` | On-demand circuit specs, lap record, and past Grand Prix winners |
+
+### 6. Race Analytics (`/api/v2/race-analytics`)
+| Method | Endpoint | Query Params | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v2/race-analytics/rounds` | `year` | Unified round options (FastF1 rounds + calendar fallback) |
+| `GET` | `/api/v2/race-analytics/qualifying-meta` | `year`, `round_no`, `sort_dir` | Weather, driver options, and server-computed Qualifying Timing Tower |
+| `GET` | `/api/v2/race-analytics/qualifying-comparison` | `year`, `round_no`, `drivers` | Server-computed `% Full Throttle / Heavy Braking / Cornering`, delta traces, corner speed zones, and track map SVG geometry |
+| `GET` | `/api/v2/race-analytics/tyre-strategy` | `year`, `round_no`, `session` | Pre-grouped stint timeline, bar percentages, axis ticks, and total pit stops |
+| `GET` | `/api/v2/race-analytics/laptime-records` | `year`, `round_no`, `session` | Pre-computed laptime progression & lap-by-lap matrix with purple/green/yellow pills |
+| `GET` | `/api/v2/race-analytics/lap-chart` | `year`, `round_no` | Pre-joined, server-ranked Lap Chart broadcast bump chart payload |
+
+### 7. Season Insights, Hall of Fame & System (`/api/v2/season-insights`, `/api/v2/hall-of-fame`, `/api/v2/seasons`, `/api/v2/system`)
+| Method | Endpoint | Query Params | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v2/season-insights/teammate-h2h` | `year` | Pre-paired teammate qualifying H2H cards with split percentages |
+| `GET` | `/api/v2/season-insights/driver-form` | `year` | Rolling form rows bundled with standings metadata |
+| `GET` | `/api/v2/season-insights/points-progression` | `year` | Cumulative points progression rows bundled with standings metadata |
+| `GET` | `/api/v2/season-insights/table/{metric}` | `year`, `sort_by`, `sort_dir` | Server-sorted seasonal insights table (`pit-stops-eff`, `biggest-movers`) |
+| `GET` | `/api/v2/hall-of-fame/cards` | — | Lean Hall of Fame cards (`slug`, `driver_name`, `image_path` only) |
+| `GET` | `/api/v2/hall-of-fame/{slug}` | — | On-demand champion biography & nationality |
+| `GET` | `/api/v2/hall-of-fame/records/{metric}` | `year`, `sort_by`, `sort_dir` | Server-sorted historical records table (`all-time-winners`, `circuit-masters`, `youngest-winners`, `fastest-speeds`, `pole-to-win`, `most-laps-led`, `deep-grid-wins`, `dnf-circuits`, `constructor-one-twos`) |
+| `GET` | `/api/v2/seasons` | — | Compact list of season years |
+| `GET` | `/api/v2/system/last-sync` | — | Latest ETL sync status & UTC/WIB timestamps |
 
 ---
 
-## 🧪 Testing with Postman
+## 📡 Legacy API v1 (`/api/v1`)
+All original `/api/v1/*` endpoints remain fully active for backward compatibility (see Swagger UI at `/docs`, `api-doc/`, or `Formula_1_API.postman_collection.json`).
 
-A pre-configured Postman Collection is included in the root directory:
+---
 
-📁 **`Formula_1_API.postman_collection.json`**
-
-### Quick Steps:
-1. Open **Postman**.
-2. Click **Import** in the top-left corner.
-3. Drag and drop `Formula_1_API.postman_collection.json`.
-4. Set your environment variable `baseUrl` to `http://127.0.0.1:8000` (or use the default pre-set requests).
-5. Execute requests across all modules to verify endpoints and response structures.
+## 🧪 Postman & OpenCollection Documentation
+- **Postman Collection:** [Formula_1_API.postman_collection.json](Formula_1_API.postman_collection.json) (includes `baseUrl` for v1 and `baseUrlV2` for v2)
+- **OpenCollection / Bruno:** `api-doc/Formula 1 Analytics API/` (folders `1`–`7` for v1 and `8. API v2 (Lean BFF)` for v2)
 
 ---
 
 ## 👨‍💻 Author
-
 **Made by Cobalt**
-
-* Web App & Live Dashboard: [Tifosi - Telemetry & Information for Formula One Statistics & Insights](https://f1-view-nine.vercel.app/dashboard)
-* Data Pipeline & Ingestion: [f1-race-data ETL](https://github.com/Cobalttt2311/f1-race-data)

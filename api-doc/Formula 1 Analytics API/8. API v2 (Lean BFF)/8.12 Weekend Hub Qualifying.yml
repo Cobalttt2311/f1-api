@@ -1,0 +1,28 @@
+info:
+  name: 8.12 Weekend Hub Qualifying
+  type: http
+  seq: 12
+http:
+  method: GET
+  url: '{{prodUrl}}/v2/weekend-hub/qualifying?year=2026&round_no=1&sort_by=quali_rank&sort_dir=asc'
+  auth: inherit
+  params:
+  - name: year
+    value: '2026'
+    type: query
+  - name: round_no
+    value: '1'
+    type: query
+  - name: sort_by
+    value: 'quali_rank'
+    type: query
+  - name: sort_dir
+    value: 'asc'
+    type: query
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: "Server-sorted Qualifying Q1/Q2/Q3."

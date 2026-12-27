@@ -1,0 +1,19 @@
+info:
+  name: 8.25 Circuit Detail & Winners
+  type: http
+  seq: 25
+http:
+  method: GET
+  url: '{{prodUrl}}/v2/circuits/detail?circuit_id=1'
+  auth: inherit
+  params:
+  - name: circuit_id
+    value: '1'
+    type: query
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: "Combined circuit specs, lap record, and past GP winners."

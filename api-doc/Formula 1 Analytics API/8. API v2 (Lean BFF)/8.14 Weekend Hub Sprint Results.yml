@@ -1,0 +1,28 @@
+info:
+  name: 8.14 Weekend Hub Sprint Results
+  type: http
+  seq: 14
+http:
+  method: GET
+  url: '{{prodUrl}}/v2/weekend-hub/sprint-results?year=2026&round_no=2&sort_by=finish_position&sort_dir=asc'
+  auth: inherit
+  params:
+  - name: year
+    value: '2026'
+    type: query
+  - name: round_no
+    value: '2'
+    type: query
+  - name: sort_by
+    value: 'finish_position'
+    type: query
+  - name: sort_dir
+    value: 'asc'
+    type: query
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: "Server-sorted Sprint race results."

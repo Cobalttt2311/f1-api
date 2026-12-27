@@ -15,6 +15,11 @@
       "key": "rootUrl",
       "value": "http://127.0.0.1:8000",
       "type": "string"
+    },
+    {
+      "key": "baseUrlV2",
+      "value": "http://127.0.0.1:8000/api/v2",
+      "type": "string"
     }
   ],
   "item": [
@@ -950,8 +955,13 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/analytics/hall-of-fame",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["analytics", "hall-of-fame"]
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "analytics",
+                    "hall-of-fame"
+                  ]
                 }
               },
               "status": "OK",
@@ -1152,9 +1162,21 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/telemetry/2026/2/race-laps?session=SQ",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["telemetry", "2026", "2", "race-laps"],
-                  "query": [{ "key": "session", "value": "SQ" }]
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "telemetry",
+                    "2026",
+                    "2",
+                    "race-laps"
+                  ],
+                  "query": [
+                    {
+                      "key": "session",
+                      "value": "SQ"
+                    }
+                  ]
                 }
               },
               "status": "OK",
@@ -1191,8 +1213,15 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/telemetry/2026/2/lap-sessions",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["telemetry", "2026", "2", "lap-sessions"]
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "telemetry",
+                    "2026",
+                    "2",
+                    "lap-sessions"
+                  ]
                 }
               },
               "status": "OK",
@@ -1229,8 +1258,15 @@
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/telemetry/2026/2/sprint-qualifying",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["telemetry", "2026", "2", "sprint-qualifying"]
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "telemetry",
+                    "2026",
+                    "2",
+                    "sprint-qualifying"
+                  ]
                 }
               },
               "status": "OK",
@@ -1239,6 +1275,1184 @@
               "body": "{\n  \"status\": true,\n  \"message\": \"Sprint Qualifying results retrieved successfully.\",\n  \"data\": [\n    {\n      \"position\": 1,\n      \"driver_id\": 847,\n      \"car_number\": 63,\n      \"driver_code\": \"RUS\",\n      \"driver_name\": \"George Russell\",\n      \"team_name\": \"Mercedes\",\n      \"sq1_ms\": 93030.0,\n      \"sq1_str\": \"1:33.030\",\n      \"sq2_ms\": 92241.0,\n      \"sq2_str\": \"1:32.241\",\n      \"sq3_ms\": 91520.0,\n      \"sq3_str\": \"1:31.520\"\n    }\n  ]\n}"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "8. API v2 (Lean BFF & Server-Compute)",
+      "item": [
+        {
+          "name": "8.1 Dashboard Spotlight",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/dashboard/spotlight?year=2026",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "dashboard",
+                "spotlight"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "Lean Hero Spotlight data for active/upcoming Grand Prix."
+          }
+        },
+        {
+          "name": "8.2 Dashboard Schedule",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/dashboard/schedule?year=2026",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "dashboard",
+                "schedule"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "Lean Season Grand Prix Schedule (round, GP, circuit, date, status)."
+          }
+        },
+        {
+          "name": "8.3 Dashboard Top Drivers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/dashboard/top-drivers?year=2026&limit=5",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "dashboard",
+                "top-drivers"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "Top N drivers for Dashboard cards and Top 5 standings table."
+          }
+        },
+        {
+          "name": "8.4 Dashboard Top Constructor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/dashboard/top-constructor?year=2026",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "dashboard",
+                "top-constructor"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "Current P1 Constructor spotlight card."
+          }
+        },
+        {
+          "name": "8.5 Calendar Rounds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/calendar/rounds?year=2026",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "calendar",
+                "rounds"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "GP Calendar left rail + precomputed next session countdown target."
+          }
+        },
+        {
+          "name": "8.6 Calendar Round Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/calendar/round-detail?year=2026&round_no=1&tz=WIB",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "calendar",
+                "round-detail"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "tz",
+                  "value": "WIB"
+                }
+              ]
+            },
+            "description": "Selected round session schedules formatted in WIB/UTC + track metadata."
+          }
+        },
+        {
+          "name": "8.7 Practices View",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/practices/view?year=2026&round_no=1&tz=WIB",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "practices",
+                "view"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "tz",
+                  "value": "WIB"
+                }
+              ]
+            },
+            "description": "Round picker options + formatted FP1/FP2/FP3 timetable."
+          }
+        },
+        {
+          "name": "8.8 Sprints View",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/sprints/view?year=2026&tz=WIB",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "sprints",
+                "view"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "tz",
+                  "value": "WIB"
+                }
+              ]
+            },
+            "description": "Season sprint weekends pre-formatted in WIB/UTC."
+          }
+        },
+        {
+          "name": "8.9 Weekend Hub Header",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/weekend-hub/header?year=2026&round_no=1",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "weekend-hub",
+                "header"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Weekend banner, round options, and available session tabs (2026+ FP rule)."
+          }
+        },
+        {
+          "name": "8.10 Weekend Hub Race Results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/weekend-hub/race-results?year=2026&round_no=1&sort_by=finish_position&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "weekend-hub",
+                "race-results"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "finish_position"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Server-sorted Grand Prix race results."
+          }
+        },
+        {
+          "name": "8.11 Weekend Hub Starting Grid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/weekend-hub/starting-grid?year=2026&round_no=1&sort_by=starting_grid_position&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "weekend-hub",
+                "starting-grid"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "starting_grid_position"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Server-sorted official starting grid using round_no."
+          }
+        },
+        {
+          "name": "8.12 Weekend Hub Qualifying",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/weekend-hub/qualifying?year=2026&round_no=1&sort_by=quali_rank&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "weekend-hub",
+                "qualifying"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "quali_rank"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Server-sorted Qualifying Q1/Q2/Q3."
+          }
+        },
+        {
+          "name": "8.13 Weekend Hub Sprint Qualifying",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/weekend-hub/sprint-qualifying?year=2026&round_no=2&sort_by=position&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "weekend-hub",
+                "sprint-qualifying"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "2"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "position"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Server-ranked Sprint Qualifying SQ1/SQ2/SQ3."
+          }
+        },
+        {
+          "name": "8.14 Weekend Hub Sprint Results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/weekend-hub/sprint-results?year=2026&round_no=2&sort_by=finish_position&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "weekend-hub",
+                "sprint-results"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "2"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "finish_position"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Server-sorted Sprint race results."
+          }
+        },
+        {
+          "name": "8.15 Weekend Hub Pit Stops",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/weekend-hub/pit-stops?year=2026&round_no=1&sort_by=stop_number&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "weekend-hub",
+                "pit-stops"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "stop_number"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Server-sorted Pit Stop telemetry."
+          }
+        },
+        {
+          "name": "8.16 Weekend Hub Practice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/weekend-hub/practice?year=2026&round_no=1&session=FP1&sort_by=position&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "weekend-hub",
+                "practice"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "session",
+                  "value": "FP1"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "position"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Single-session Free Practice classification with server-computed leader gap."
+          }
+        },
+        {
+          "name": "8.17 Standings Drivers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/standings/drivers?year=2026&sort_by=championship_rank&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "standings",
+                "drivers"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "championship_rank"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Top 3 Driver podium cards + server-sorted standings table."
+          }
+        },
+        {
+          "name": "8.18 Standings Constructors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/standings/constructors?year=2026&sort_by=championship_rank&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "standings",
+                "constructors"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "championship_rank"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Top 3 Constructor podium cards + server-sorted standings table."
+          }
+        },
+        {
+          "name": "8.19 Drivers Season Grid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/drivers/season?year=2026&search=",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "drivers",
+                "season"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Season driver lineup cards with driver_id & permanent_number joined in SQL."
+          }
+        },
+        {
+          "name": "8.20 Drivers Directory (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/drivers/directory?search=&sort_by=full_name&sort_dir=asc&page=1&limit=15",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "drivers",
+                "directory"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "sort_by",
+                  "value": "full_name"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "15"
+                }
+              ]
+            },
+            "description": "Server-searched, server-sorted, paginated all-time Drivers archive."
+          }
+        },
+        {
+          "name": "8.21 Driver Profile Dossier",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/drivers/profile?driver_id=1&year=2026",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "drivers",
+                "profile"
+              ],
+              "query": [
+                {
+                  "key": "driver_id",
+                  "value": "1"
+                },
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "Pre-formatted Driver career dossier modal."
+          }
+        },
+        {
+          "name": "8.22 Constructors Season Grid",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/constructors/season?year=2026&search=",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "constructors",
+                "season"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Season constructor cards with embedded driver lineup chips."
+          }
+        },
+        {
+          "name": "8.23 Constructors Directory (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/constructors/directory?search=&sort_by=constructor_name&sort_dir=asc&page=1&limit=15",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "constructors",
+                "directory"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "sort_by",
+                  "value": "constructor_name"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "15"
+                }
+              ]
+            },
+            "description": "Server-searched, server-sorted, paginated all-time Constructors archive."
+          }
+        },
+        {
+          "name": "8.24 Circuits Directory (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/circuits/directory?search=&page=1&limit=12",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "circuits",
+                "directory"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "Fast paginated Circuits grid cards without heavy results table scan."
+          }
+        },
+        {
+          "name": "8.25 Circuit Detail & Winners",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/circuits/detail?circuit_id=1",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "circuits",
+                "detail"
+              ],
+              "query": [
+                {
+                  "key": "circuit_id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Combined circuit specs, lap record, and past GP winners."
+          }
+        },
+        {
+          "name": "8.26 Race Analytics Rounds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/race-analytics/rounds?year=2026",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "race-analytics",
+                "rounds"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "Unified round options (FastF1 + calendar fallback)."
+          }
+        },
+        {
+          "name": "8.27 Race Analytics Qualifying Meta & Tower",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/race-analytics/qualifying-meta?year=2026&round_no=1&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "race-analytics",
+                "qualifying-meta"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Weather, selectable drivers, and server-computed Qualifying Timing Tower."
+          }
+        },
+        {
+          "name": "8.28 Race Analytics Qualifying Comparison",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/race-analytics/qualifying-comparison?year=2026&round_no=1&drivers=RUS,ANT",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "race-analytics",
+                "qualifying-comparison"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "drivers",
+                  "value": "RUS,ANT"
+                }
+              ]
+            },
+            "description": "Server-computed Full Throttle/Heavy Braking/Cornering %, delta traces, corner zones, and track map SVG geometry."
+          }
+        },
+        {
+          "name": "8.29 Race Analytics Tyre Strategy",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/race-analytics/tyre-strategy?year=2026&round_no=1&session=R",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "race-analytics",
+                "tyre-strategy"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "session",
+                  "value": "R"
+                }
+              ]
+            },
+            "description": "Pre-grouped stint timeline, bar percentages, axis ticks, and total pit stops."
+          }
+        },
+        {
+          "name": "8.30 Race Analytics Laptime Records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/race-analytics/laptime-records?year=2026&round_no=1&session=R",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "race-analytics",
+                "laptime-records"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                },
+                {
+                  "key": "session",
+                  "value": "R"
+                }
+              ]
+            },
+            "description": "Pre-computed laptime progression & lap-by-lap matrix with purple/green/yellow pills."
+          }
+        },
+        {
+          "name": "8.31 Race Analytics Lap Chart",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/race-analytics/lap-chart?year=2026&round_no=1",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "race-analytics",
+                "lap-chart"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "round_no",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Pre-joined, server-ranked Lap Chart broadcast bump chart payload."
+          }
+        },
+        {
+          "name": "8.32 Season Insights Teammate H2H",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/season-insights/teammate-h2h?year=2026",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "season-insights",
+                "teammate-h2h"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "Pre-paired teammate qualifying head-to-head faceoff cards."
+          }
+        },
+        {
+          "name": "8.33 Season Insights Driver Form Bundle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/season-insights/driver-form?year=2026",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "season-insights",
+                "driver-form"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "Driver rolling form rows bundled with standings metadata."
+          }
+        },
+        {
+          "name": "8.34 Season Insights Points Progression Bundle",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/season-insights/points-progression?year=2026",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "season-insights",
+                "points-progression"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                }
+              ]
+            },
+            "description": "Cumulative points progression rows bundled with standings metadata."
+          }
+        },
+        {
+          "name": "8.35 Season Insights Table (Sortable)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/season-insights/table/pit-stops-eff?year=2026&sort_by=&sort_dir=asc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "season-insights",
+                "table",
+                "pit-stops-eff"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "sort_by",
+                  "value": ""
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Server-sorted Season Insights table (pit-stops-eff, biggest-movers)."
+          }
+        },
+        {
+          "name": "8.36 Hall of Fame Cards",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/hall-of-fame/cards",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "hall-of-fame",
+                "cards"
+              ]
+            },
+            "description": "Lean Hall of Fame grid cards (slug, driver_name, image_path only)."
+          }
+        },
+        {
+          "name": "8.37 Hall of Fame Champion Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/hall-of-fame/lewis-hamilton",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "hall-of-fame",
+                "lewis-hamilton"
+              ]
+            },
+            "description": "On-demand champion biography & nationality."
+          }
+        },
+        {
+          "name": "8.38 Hall of Fame Historical Records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/hall-of-fame/records/pole-to-win?year=2026&sort_by=pole_to_win_percentage&sort_dir=desc",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "hall-of-fame",
+                "records",
+                "pole-to-win"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "pole_to_win_percentage"
+                },
+                {
+                  "key": "sort_dir",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": "Server-sorted historical records table (all-time-winners, circuit-masters, pole-to-win, etc.)."
+          }
+        },
+        {
+          "name": "8.39 Seasons List",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/seasons",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "seasons"
+              ]
+            },
+            "description": "Compact list of available F1 season years."
+          }
+        },
+        {
+          "name": "8.40 System Last Sync",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrlV2}}/system/last-sync",
+              "host": [
+                "{{baseUrlV2}}"
+              ],
+              "path": [
+                "system",
+                "last-sync"
+              ]
+            },
+            "description": "Latest ETL synchronization status & UTC/WIB timestamps."
+          }
         }
       ]
     }

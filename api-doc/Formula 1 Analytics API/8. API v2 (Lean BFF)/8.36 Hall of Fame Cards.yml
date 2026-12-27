@@ -1,0 +1,15 @@
+info:
+  name: 8.36 Hall of Fame Cards
+  type: http
+  seq: 36
+http:
+  method: GET
+  url: '{{prodUrl}}/v2/hall-of-fame/cards'
+  auth: inherit
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+docs: "Lean Hall of Fame grid cards (slug, driver_name, image_path only)."

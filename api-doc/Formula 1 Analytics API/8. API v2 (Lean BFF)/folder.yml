@@ -1,0 +1,7 @@
+info:
+  name: 8. API v2 (Lean BFF)
+  type: folder
+  seq: 10
+
+request:
+  auth: inherit
