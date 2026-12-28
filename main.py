@@ -1,5 +1,5 @@
 """
-Formula 1 Analytics REST API (v1 Legacy + v2 BFF / Server-Compute)
+Formula 1 Analytics REST API (v1 + v2)
 Architecture: Controller - Service - Repository (CSR)
 """
 
@@ -23,7 +23,7 @@ from controllers.standings_controller import router as standings_router_v1
 from controllers.analytics_controller import router as analytics_router_v1
 from controllers.telemetry_controller import router as telemetry_router_v1
 
-# v2 Lean BFF & Server-Compute Controllers
+# v2 Controllers
 from controllers.v2.dashboard_controller import router as dashboard_router_v2
 from controllers.v2.calendar_controller import (
     calendar_router as calendar_router_v2,
@@ -50,7 +50,7 @@ app = FastAPI(
     description=(
         "High-performance REST API for Formula 1 Historical Data, Race Weekends, "
         "Standings, Analytics, and FastF1 Telemetry. "
-        "Provides `/api/v1` (legacy) and `/api/v2` (lean BFF + server-side search/sort/pagination/compute)."
+        "Provides `/api/v1` (legacy) and `/api/v2` (component-optimized endpoints with server-side search, sort, pagination, and telemetry compute)."
     ),
     version=settings.PROJECT_VERSION,
     docs_url="/docs",
@@ -139,7 +139,7 @@ app.include_router(standings_router_v1, prefix=settings.API_V1_PREFIX)
 app.include_router(analytics_router_v1, prefix=settings.API_V1_PREFIX)
 app.include_router(telemetry_router_v1, prefix=settings.API_V1_PREFIX)
 
-# Register v2 Lean BFF & Compute Routers under /api/v2
+# Register v2 Routers under /api/v2
 app.include_router(seasons_router_v2, prefix=settings.API_V2_PREFIX)
 app.include_router(system_router_v2, prefix=settings.API_V2_PREFIX)
 app.include_router(dashboard_router_v2, prefix=settings.API_V2_PREFIX)

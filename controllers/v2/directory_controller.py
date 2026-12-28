@@ -58,7 +58,7 @@ def get_driver_profile_v2(
     year: Optional[int] = Query(None),
     service: IDirectoryServiceV2 = Depends(get_service),
 ):
-    """Pre-formatted Driver dossier modal payload."""
+    """Driver career profile details for modal."""
     return BaseResponse.ok(data=service.get_driver_profile(driver_id, year))
 
 

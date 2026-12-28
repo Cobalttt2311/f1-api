@@ -1,5 +1,5 @@
 info:
-  name: 8.21 Driver Profile Dossier
+  name: 8.21 Driver Profile
   type: http
   seq: 21
 http:
@@ -19,4 +19,4 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
-docs: "Pre-formatted Driver career dossier modal."
+docs: "Driver career profile details."

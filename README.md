@@ -3,8 +3,20 @@
 A high-performance RESTful API built with **FastAPI** and **PostgreSQL**, providing Formula 1 historical archives (1950 – present), season standings, race weekend telemetry, FastF1 car telemetry analysis, and strategic insights.
 
 Supports **two API versions**:
-- **`/api/v2` (Recommended — Lean BFF & Server-Compute):** Component-scoped minimal projections (zero over-fetching), server-side `search`, `sort_by`/`sort_dir`, `page`/`limit` pagination, and backend-computed telemetry math (`% Full Throttle / Heavy Braking / Cornering`, `delta`, corner speed zones, track map SVG geometry, laptime matrix, and tyre stint timelines).
+- **`/api/v2` (Recommended):** Component-scoped endpoints with minimal payloads (zero over-fetching), server-side `search`, `sort_by`/`sort_dir`, `page`/`limit` pagination, and backend-computed telemetry math (`% Full Throttle / Heavy Braking / Cornering`, `delta`, corner speed zones, track map SVG geometry, laptime matrix, and tyre stint timelines).
 - **`/api/v1` (Legacy — Backward Compatible):** Original endpoints preserved for existing integrations.
+
+---
+
+## 🌐 Live Demo (Production)
+
+Try the deployed API and Web App directly without local setup:
+
+- **Live Web App:** [https://f1-view-nine.vercel.app/dashboard](https://f1-view-nine.vercel.app/dashboard)
+- **Swagger UI (Try API Demo):** [https://f1-api-neon.vercel.app/docs](https://f1-api-neon.vercel.app/docs)
+- **ReDoc API Docs:** [https://f1-api-neon.vercel.app/redoc](https://f1-api-neon.vercel.app/redoc)
+- **Production Base URL (v2):** `https://f1-api-neon.vercel.app/api/v2`
+- **Production Base URL (v1):** `https://f1-api-neon.vercel.app/api/v1`
 
 ---
 
@@ -12,8 +24,8 @@ Supports **two API versions**:
 
 | Component | Repository / Link | Description |
 | --- | --- | --- |
-| **Live Web App** | [Tifosi F1 Dashboard](https://f1-view-nine.vercel.app/dashboard) | React 19 + Vite + TanStack Query + Zustand thin client |
-| **Backend API (This Repo)** | `f1-api` | FastAPI CSR + v2 BFF + Native Rust Pydantic JSON + TTL Cache + Edge `Cache-Control` |
+| **Live Web App** | [Tifosi F1 Dashboard](https://f1-view-nine.vercel.app/dashboard) | React 19 + Vite + TanStack Query + Zustand frontend |
+| **Backend API (This Repo)** | `f1-api` | FastAPI CSR (v1 + v2) + Native Rust Pydantic JSON + TTL Cache + Edge `Cache-Control` |
 | **ETL Pipeline** | [f1-race-data](https://github.com/Cobalttt2311/f1-race-data) | Automated Kaggle + FastF1 ingestion into PostgreSQL |
 
 ---
@@ -24,7 +36,7 @@ Supports **two API versions**:
 f1-api/
 ├── controllers/
 │   ├── *.py                     # v1 Legacy routers (/api/v1)
-│   └── v2/                      # v2 Lean BFF & Server-Compute routers (/api/v2)
+│   └── v2/                      # v2 Optimized routers (/api/v2)
 │       ├── dashboard_controller.py
 │       ├── calendar_controller.py
 │       ├── weekend_hub_controller.py
@@ -99,7 +111,7 @@ uvicorn main:app --reload --port 8000
 
 ---
 
-## 📡 API v2 Endpoints (`/api/v2` — Lean BFF & Server-Compute)
+## 📡 API v2 Endpoints (`/api/v2`)
 
 ### 1. Dashboard (`/api/v2/dashboard`)
 | Method | Endpoint | Query Params | Description |
@@ -140,7 +152,7 @@ uvicorn main:app --reload --port 8000
 | --- | --- | --- | --- |
 | `GET` | `/api/v2/drivers/season` | `year`, `search` | Season driver cards with `driver_id` & `permanent_number` joined in SQL |
 | `GET` | `/api/v2/drivers/directory` | `search`, `sort_by`, `sort_dir`, `page`, `limit` | Paginated, server-searched & server-sorted all-time Drivers archive |
-| `GET` | `/api/v2/drivers/profile` | `driver_id`, `year` *(optional)* | Pre-formatted Driver career dossier modal |
+| `GET` | `/api/v2/drivers/profile` | `driver_id`, `year` *(optional)* | Driver career profile details |
 | `GET` | `/api/v2/constructors/season` | `year`, `search` | Season constructor cards with embedded driver lineup chips |
 | `GET` | `/api/v2/constructors/directory` | `search`, `sort_by`, `sort_dir`, `page`, `limit` | Paginated, server-searched & server-sorted all-time Constructors archive |
 | `GET` | `/api/v2/circuits/directory` | `search`, `page`, `limit` | Fast paginated Circuits card grid (no historical `results` scan) |
@@ -178,7 +190,7 @@ All original `/api/v1/*` endpoints remain fully active for backward compatibilit
 
 ## 🧪 Postman & OpenCollection Documentation
 - **Postman Collection:** [Formula_1_API.postman_collection.json](Formula_1_API.postman_collection.json) (includes `baseUrl` for v1 and `baseUrlV2` for v2)
-- **OpenCollection / Bruno:** `api-doc/Formula 1 Analytics API/` (folders `1`–`7` for v1 and `8. API v2 (Lean BFF)` for v2)
+- **OpenCollection / Bruno:** [`api-doc/`](api-doc/README.md) (folders `1`–`7` for v1 and `8. API v2` for v2)
 
 ---
 
